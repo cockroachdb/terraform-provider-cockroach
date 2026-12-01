@@ -20,6 +20,7 @@ import (
 	"context"
 	cryptorand "crypto/rand"
 	"math/big"
+	"net/http"
 	"os"
 	"testing"
 
@@ -39,9 +40,11 @@ func init() {
 	apiJWT := os.Getenv(CockroachAPIJWT)
 
 	cfg := getClientConfiguration(apiKey, apiJWT, "test", "")
+	cfg.HTTPClient = &http.Client{Transport: recorderTransport{inner: http.DefaultTransport}}
 
 	cl = client.NewClient(cfg)
 	testAccProvider = New("test")()
+	installRecordingHooks()
 }
 
 // testAccProtoV6ProviderFactories are used to instantiate a provider during
@@ -53,6 +56,7 @@ var testAccProtoV6ProviderFactories = map[string]func() (tfprotov6.ProviderServe
 }
 
 func testAccPreCheck(t *testing.T) {
+	requireRecorderActive(t)
 	if os.Getenv(CockroachAPIKey) == "" && os.Getenv(CockroachAPIJWT) == "" {
 		t.Fatalf(
 			"%s or %s must be set for acceptance testing",
@@ -63,9 +67,25 @@ func testAccPreCheck(t *testing.T) {
 }
 
 func testAccContinuumPreCheck(t *testing.T) {
-	if os.Getenv(cockroachContinuumAPIKey) == "" {
+	requireRecorderActive(t)
+	if continuumAPIKey() == "" {
+		if recordingMode() == recordingModeRecord {
+			t.Fatalf("%s must be set to record Continuum acceptance tests", cockroachContinuumAPIKey)
+		}
 		t.Skipf("%s must be set to run Continuum acceptance tests", cockroachContinuumAPIKey)
 	}
+}
+
+// continuumAPIKey returns the key for the Continuum test org, or a placeholder
+// when replaying, where the recording stands in for the API.
+func continuumAPIKey() string {
+	if key := os.Getenv(cockroachContinuumAPIKey); key != "" {
+		return key
+	}
+	if replaying() {
+		return "replay"
+	}
+	return ""
 }
 
 // continuumProvider authenticates against a Continuum-enabled org using a fixed
@@ -95,7 +115,7 @@ func (p *continuumProvider) Configure(
 func continuumProviderFactories() map[string]func() (tfprotov6.ProviderServer, error) {
 	p := &continuumProvider{
 		provider: New("test")().(*provider),
-		apiKey:   os.Getenv(cockroachContinuumAPIKey),
+		apiKey:   continuumAPIKey(),
 	}
 	return map[string]func() (tfprotov6.ProviderServer, error){
 		"cockroach": providerserver.NewProtocol6WithError(p),
@@ -118,7 +138,12 @@ func TestClientConfigurationSetsCcClientHeader(t *testing.T) {
 	require.Equal(t, "terraform", cfg.DefaultHeader["Cc-Client"])
 }
 
+// GenerateRandomString returns n random lowercase letters. While a test is
+// recording or replaying, the letters come from the recording's seed.
 func GenerateRandomString(n int) string {
+	if r := currentRecorder(); r != nil {
+		return r.randomString(n)
+	}
 	letters := "abcdefghijklmnopqrstuvwxyz"
 	letterRunes := []rune(letters)
 	b := make([]rune, n)

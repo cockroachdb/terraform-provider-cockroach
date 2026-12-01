@@ -77,7 +77,7 @@ var httpFail = &http.Response{Status: http.StatusText(http.StatusBadRequest)}
 // TestAccServerlessClusterResource attempts to create, check, update, and
 // destroy a real cluster. It will be skipped if TF_ACC isn't set.
 func TestAccServerlessClusterResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -105,7 +105,7 @@ func TestAccServerlessClusterResource(t *testing.T) {
 // integration test version of this is added.  It will be skipped if TF_ACC
 // isn't set.
 func TestAccServerlessUpgradeType(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	checkUpgradeTypeResources := func(upgradeType client.UpgradeTypeType) resource.TestCheckFunc {
 		return resource.ComposeTestCheckFunc(
@@ -185,7 +185,7 @@ func TestAccServerlessUpgradeType(t *testing.T) {
 // TestAccServerlessWithEmptyIpAllowlist is an acceptance test focused only on
 // testing with_empty_ip_allowlist. It will be skipped if TF_ACC isn't set.
 func TestAccServerlessWithEmptyIpAllowlist(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -248,7 +248,7 @@ var secondUpdatedBackupConfig = &client.BackupConfiguration{
 // TestAccClusterWithBackupConfig is an acceptance test focused only on testing
 // the backup_config parameter. It will be skipped if TF_ACC isn't set.
 func TestAccClusterWithBackupConfig(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	testClusterWithBackupConfig(t, clusterName, false /* useMock */)
 }
@@ -540,7 +540,7 @@ var notFoundResourceId = "00000000-0000-0000-0000-000000000002"
 // TestAccClusterWithParentID is an acceptance test focused only on testing the
 // parent_id parameter. It will be skipped if TF_ACC isn't set.
 func TestAccClusterWithParentID(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-parent-c-%s", tfTestPrefix, GenerateRandomString(2))
 	folderName := fmt.Sprintf("%s-parent-f-%s", tfTestPrefix, GenerateRandomString(2))
 	testClusterWithParentID(t, clusterName, folderName, false /* useMock */)
@@ -731,7 +731,7 @@ func checkParentID(clusterResourceName, parentFolderName string) resource.TestCh
 // and destroy a real multi-region serverless cluster. It will be skipped if
 // TF_ACC isn't set.
 func TestAccMultiRegionServerlessClusterResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-multi-region-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -1917,7 +1917,7 @@ func makeDefaultServerlessResourceChecks(
 }
 
 func TestAccDedicatedClusterResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
 	testDedicatedClusterResource(t, clusterName, false)
 }
@@ -2319,7 +2319,7 @@ resource "cockroach_cluster" "test" {
 // TestAccDedicatedAWSClusterS3VpcEndpointId is an acceptance test that creates
 // a real AWS Advanced cluster and verifies that s3_vpc_endpoint_id is populated.
 func TestAccDedicatedAWSClusterS3VpcEndpointId(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-aws-vpce-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := fmt.Sprintf(`
@@ -2558,8 +2558,11 @@ data "cockroach_cluster" "test" {
 
 // skipUnlessHeterogeneousEnabled skips heterogeneous machine type acceptance tests
 // unless COCKROACH_HETEROGENEOUS_ENABLED is set, since the feature is limited-access
-// and only usable in a flag-enabled organization.
+// and only usable in a flag-enabled organization. A replay needs no flag.
 func skipUnlessHeterogeneousEnabled(t *testing.T) {
+	if replaying() {
+		return
+	}
 	if os.Getenv(CockroachHeterogeneousEnabled) == "" {
 		t.Skip("COCKROACH_HETEROGENEOUS_ENABLED is not set; skipping heterogeneous machine type acceptance test")
 	}
@@ -2570,7 +2573,7 @@ func skipUnlessHeterogeneousEnabled(t *testing.T) {
 // round-trip with no drift on re-plan.
 func TestAccDedicatedClusterHeterogeneous(t *testing.T) {
 	skipUnlessHeterogeneousEnabled(t)
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-hetero-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := fmt.Sprintf(`
@@ -2620,7 +2623,7 @@ data "cockroach_cluster" "test" {
 // shift.
 func TestAccDedicatedClusterHomogeneousToHeterogeneous(t *testing.T) {
 	skipUnlessHeterogeneousEnabled(t)
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-homo2het-%s", tfTestPrefix, GenerateRandomString(3))
 
 	homogeneousCfg := fmt.Sprintf(`
@@ -4619,7 +4622,7 @@ func TestDerivePlanType(t *testing.T) {
 // TestAccClusterWithLabels is an acceptance test focused only on testing
 // the labels parameter. It will be skipped if TF_ACC isn't set.
 func TestAccClusterWithLabels(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	folderName := fmt.Sprintf("%s-parent-f-%s", tfTestPrefix, GenerateRandomString(2))
 	labels := map[string]string{
@@ -5497,10 +5500,10 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 
 // TestAccHostClusterResource creates a host cluster against the real API, scales
 // it, and verifies that import and the data source round-trip the host block.
+// The host block is Continuum-only, so this runs in the Continuum organization
+// and is skipped unless COCKROACH_CONTINUUM_API_KEY is set.
 func TestAccHostClusterResource(t *testing.T) {
-	t.Skip("Skipping until acceptance tests can target a Cockroach Continuum " +
-		"organization; see CNSL-2895.")
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-host-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := func(storage, nodes int) string {
@@ -5526,8 +5529,8 @@ data "cockroach_cluster" "test" {
 
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
-		PreCheck:                 func() { testAccPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		PreCheck:                 func() { testAccContinuumPreCheck(t) },
+		ProtoV6ProviderFactories: continuumProviderFactories(),
 		Steps: []resource.TestStep{
 			{
 				Config: cfg(15, 3),
@@ -6173,7 +6176,7 @@ func TestIntegrationClusterEditionNotEnabled(t *testing.T) {
 // and no cluster is billed. If the server reworded the message, Create would
 // fall through to the generic error and this test would fail.
 func TestAccClusterEditionNotEnabled(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-edition-noncont-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -6282,7 +6285,7 @@ func TestIntegrationClusterEditionImmutable(t *testing.T) {
 // TestAccClusterWithTimeouts verifies that a configured `timeouts` block on
 // cockroach_cluster is accepted and round-trips into state against the live API.
 func TestAccClusterWithTimeouts(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-serverless-%s", tfTestPrefix, GenerateRandomString(2))
 	testClusterWithTimeouts(t, clusterName, false)
 }
@@ -6611,7 +6614,7 @@ data "cockroach_cluster" "test" {
 // set. This is the Continuum edition counterpart to
 // TestAccServerlessClusterResource, which only exercises the legacy plan flow.
 func TestAccStandardEditionClusterResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-std-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -6664,7 +6667,7 @@ func TestAccStandardEditionClusterResource(t *testing.T) {
 // COCKROACH_CONTINUUM_API_KEY are set. This is the Continuum edition counterpart
 // to TestAccDedicatedClusterResource, which only exercises the legacy plan flow.
 func TestAccMissionCriticalEditionClusterResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-mc-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,

@@ -32,7 +32,7 @@ import (
 // TestAccMaintenanceWindowResource attempts to create, check, and destroy a
 // real cluster. It will be skipped if TF_ACC isn't set.
 func TestAccMaintenanceWindowResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-mwin-%s", tfTestPrefix, GenerateRandomString(4))
 	testMaintenanceWindowResource(t, clusterName, false)
 }

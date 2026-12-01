@@ -37,7 +37,7 @@ import (
 // set. The cluster's organization must be entitled to runtime scanning (HBTD) for
 // this test to pass.
 func TestAccClusterRuntimeScanningResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-runtime-scan-%s", tfTestPrefix, GenerateRandomString(4))
 
 	resource.Test(t, resource.TestCase{

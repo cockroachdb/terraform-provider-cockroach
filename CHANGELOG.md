@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a record and replay mode for acceptance tests, so recorded tests run on
+  every pull request without calling the CockroachDB Cloud API. Replay is the
+  default for `make test`; `make testacc` still runs against the real API.
+
 ## [1.26.1] - 2026-11-20
 
 ### Fixed

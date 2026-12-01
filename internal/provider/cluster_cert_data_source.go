@@ -76,7 +76,8 @@ var DownloadClusterCert = func(cluster *client.Cluster, diags *diag.Diagnostics)
 		serverURL = value
 	}
 	downloadURL := fmt.Sprintf("%s/clusters/%s/cert", serverURL, cluster.Id)
-	httpResp, err := http.Get(downloadURL)
+	httpClient := &http.Client{Transport: wrapTransport(http.DefaultTransport)}
+	httpResp, err := httpClient.Get(downloadURL)
 	if err != nil {
 		diags.AddError("Couldn't download certificate", err.Error())
 		return nil

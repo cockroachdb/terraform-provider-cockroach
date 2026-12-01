@@ -38,7 +38,7 @@ import (
 // TestIntegrationRoleGrantResource attempts to create, check, and destroy a
 // real role grant for a user. It will be skipped if TF_ACC isn't set.
 func TestAccRoleGrantResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-rg-resource-%s", tfTestPrefix, GenerateRandomString(4))
 
 	// The Acceptance Test relies on the user having access to set an org level role.
@@ -504,6 +504,7 @@ resource "cockroach_user_role_grant" "a_duplicate_grant" {
 // grant resources when their associated service account is deleted externally.
 // It will be skipped if TF_ACC isn't set.
 func TestAccRoleGrantResourceWithNewUser(t *testing.T) {
+	accTestSetup(t)
 	testRoleGrantResourceWithNewUser(t, false /*useMock*/)
 }
 

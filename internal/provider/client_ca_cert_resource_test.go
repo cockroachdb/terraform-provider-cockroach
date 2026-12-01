@@ -33,7 +33,7 @@ import (
 // TestAccClientCACertResource attempts to create, check, and destroy
 // a real cluster and client CA certs. It will be skipped if TF_ACC isn't set.
 func TestAccClientCACertResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-clcacert-%s", tfTestPrefix, GenerateRandomString(3))
 
 	// test cert with CN=test1

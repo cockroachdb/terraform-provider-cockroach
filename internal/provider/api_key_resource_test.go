@@ -34,7 +34,7 @@ import (
 // TestIntegrationAPIKeyResource attempts to create, check, and destroy a real
 // api key. It will be skipped if TF_ACC isn't set.
 func TestAccAPIKeyResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	serviceAccountName := fmt.Sprintf("%s-sa-resource-%s", tfTestPrefix, GenerateRandomString(4))
 	apiKeyName := fmt.Sprintf("%s-api-key-res-%s", tfTestPrefix, GenerateRandomString(4))
 

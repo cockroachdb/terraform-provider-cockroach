@@ -21,7 +21,7 @@ import (
 // TestAccClusterRestoreResource attempts to create and check a real cluster
 // restore. It will be skipped if TF_ACC isn't set.
 func TestAccClusterRestoreResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 
 	ctx := context.Background()
 	p := testAccProvider.(*provider)

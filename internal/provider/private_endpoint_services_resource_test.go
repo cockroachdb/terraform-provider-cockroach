@@ -37,7 +37,7 @@ import (
 // and destroy a real dedicated cluster and endpoint services. It will be
 // skipped if TF_ACC isn't set.
 func TestAccDedicatedPrivateEndpointServicesResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-endpt-svc-%s", tfTestPrefix, GenerateRandomString(2))
 	testPrivateEndpointServicesResource(t, clusterName, false /* useMock */, false /* isServerless */, client.CLOUDPROVIDERTYPE_GCP)
 }
@@ -46,7 +46,7 @@ func TestAccDedicatedPrivateEndpointServicesResource(t *testing.T) {
 // and destroy a real Serverless cluster and endpoint services. It will be
 // skipped if TF_ACC isn't set.
 func TestAccServerlessPrivateEndpointServicesResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-endpt-svc-%s", tfTestPrefix, GenerateRandomString(2))
 	testPrivateEndpointServicesResource(t, clusterName, false /* useMock */, true /* isServerless */, client.CLOUDPROVIDERTYPE_AWS)
 }

@@ -39,9 +39,7 @@ import (
 // TestAccLogExportConfigResource attempts to create, check, and destroy
 // a real cluster. It will be skipped if TF_ACC isn't set.
 func TestAccLogExportConfigResource(t *testing.T) {
-	t.Skip("Skipping until we can either integrate the AWS provider " +
-		"or import a permanent test fixture.")
-	t.Parallel()
+	skipUnrecordedAccTest(t)
 	clusterName := fmt.Sprintf("%s-logexp-%s", tfTestPrefix, GenerateRandomString(4))
 	testLogExportConfigResource(t, clusterName, false)
 }
@@ -403,7 +401,7 @@ func TestRetryEnableLogExport_ServiceUnavailable(t *testing.T) {
 func TestAccOTLPLogExportConfigResource(t *testing.T) {
 	skipIfTerraformBelowWriteOnly(t)
 	if os.Getenv("TF_VAR_otlp_endpoint") == "" {
-		t.Skip("Set TF_VAR_otlp_endpoint and TF_VAR_otlp_headers to test against an OTLP receiver.")
+		skipUnrecordedAccTest(t)
 	}
 	clusterName := fmt.Sprintf("%s-otlp-%s", tfTestPrefix, GenerateRandomString(4))
 	testOTLPLogExportConfigResource(t, clusterName, false)

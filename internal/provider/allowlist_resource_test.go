@@ -36,7 +36,7 @@ import (
 // a real dedicated cluster and allowlist entry. It will be skipped if TF_ACC
 // isn't set.
 func TestAccDedicatedAllowlistEntryResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-networking-%s", tfTestPrefix, GenerateRandomString(2))
 	entryName := "default-allow-list"
 	entry := client.AllowlistEntry{
@@ -61,7 +61,7 @@ func TestAccDedicatedAllowlistEntryResource(t *testing.T) {
 // destroy a real serverless cluster and allowlist entry. It will be skipped if
 // TF_ACC isn't set.
 func TestAccServerlessAllowlistEntryResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-networking-%s", tfTestPrefix, GenerateRandomString(2))
 	entryName := "default-allow-list"
 	entry := client.AllowlistEntry{

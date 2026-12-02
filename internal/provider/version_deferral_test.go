@@ -31,7 +31,7 @@ import (
 // real cluster. It will be skipped if TF_ACC isn't set.
 // This test covers all deferral policy transitions in a single test to minimize resource creation.
 func TestAccVersionDeferralResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-version-deferral-%s", tfTestPrefix, GenerateRandomString(4))
 	policies := []string{"DEFERRAL_60_DAYS", "DEFERRAL_30_DAYS", "DEFERRAL_60_DAYS", "DEFERRAL_90_DAYS", "NOT_DEFERRED"}
 	testVersionDeferralResourceMultiStep(t, clusterName, false, policies)

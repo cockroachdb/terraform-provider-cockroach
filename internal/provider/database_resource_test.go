@@ -35,7 +35,7 @@ import (
 // TestAccDatabaseResource attempts to create, check, update, and destroy
 // a real database and its cluster. It will be skipped if TF_ACC isn't set.
 func TestAccDatabaseResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-database-%s", tfTestPrefix, GenerateRandomString(4))
 	databaseName := "cockroach-database"
 	newDatabaseName := "cockroach-database-updated"

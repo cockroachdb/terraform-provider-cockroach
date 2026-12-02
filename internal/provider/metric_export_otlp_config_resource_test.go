@@ -91,6 +91,9 @@ func TestIntegrationMetricExportOTLPConfigResource(t *testing.T) {
 // This test creates a real AWS cluster. The role must already trust the test
 // organization and allow cloudwatch:PutMetricData, and the org must have OTLP access.
 func TestAccMetricExportOTLPConfigResource(t *testing.T) {
+	// Runs before the gates below so a replay skips with a catalogued reason
+	// rather than looking like an unset TF_ACC.
+	requireRecorderActive(t)
 	if os.Getenv("TF_ACC") == "" {
 		t.Skip("TF_ACC must be set to run live acceptance tests")
 	}

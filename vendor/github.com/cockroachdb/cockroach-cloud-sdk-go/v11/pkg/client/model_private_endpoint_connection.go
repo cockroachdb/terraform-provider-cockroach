@@ -28,7 +28,7 @@ type PrivateEndpointConnection struct {
 	// external_owner_id uniquely identifies the owner of the private endpoint connection cloud resource. This idenfier is the AWS account id owning the PrivateLink connection. This field is only valid on AWS clusters.
 	ExternalOwnerId *string `json:"external_owner_id,omitempty"`
 	// region_name is the cloud provider region name (e.g. us-east-1).
-	RegionName *string `json:"region_name,omitempty"`
+	RegionName string `json:"region_name"`
 	// service_name is the name of the private endpoints service that this connection corresponds to.
 	ServiceName string                          `json:"service_name"`
 	Status      PrivateEndpointConnectionStatus `json:"status"`
@@ -38,11 +38,12 @@ type PrivateEndpointConnection struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPrivateEndpointConnection(cloudProvider CloudProviderType, endpointId string, endpointServiceId string, serviceName string, status PrivateEndpointConnectionStatus) *PrivateEndpointConnection {
+func NewPrivateEndpointConnection(cloudProvider CloudProviderType, endpointId string, endpointServiceId string, regionName string, serviceName string, status PrivateEndpointConnectionStatus) *PrivateEndpointConnection {
 	p := PrivateEndpointConnection{}
 	p.CloudProvider = cloudProvider
 	p.EndpointId = endpointId
 	p.EndpointServiceId = endpointServiceId
+	p.RegionName = regionName
 	p.ServiceName = serviceName
 	p.Status = status
 	return &p
@@ -115,18 +116,19 @@ func (o *PrivateEndpointConnection) SetExternalOwnerId(v string) {
 	o.ExternalOwnerId = &v
 }
 
-// GetRegionName returns the RegionName field value if set, zero value otherwise.
+// GetRegionName returns the RegionName field value.
 func (o *PrivateEndpointConnection) GetRegionName() string {
-	if o == nil || o.RegionName == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.RegionName
+
+	return o.RegionName
 }
 
-// SetRegionName gets a reference to the given string and assigns it to the RegionName field.
+// SetRegionName sets field value.
 func (o *PrivateEndpointConnection) SetRegionName(v string) {
-	o.RegionName = &v
+	o.RegionName = v
 }
 
 // GetServiceName returns the ServiceName field value.

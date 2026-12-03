@@ -22,7 +22,7 @@ import (
 	"fmt"
 )
 
-// NetworkVisibilityType the model 'NetworkVisibilityType'.
+// NetworkVisibilityType Whether networking is public or private.   - PUBLIC: PUBLIC means public IP addresses are assigned and reachable from the internet.  - PRIVATE: PRIVATE means no public IP addresses are assigned, and access is only over private connectivity.
 type NetworkVisibilityType string
 
 // List of NetworkVisibility.Type.

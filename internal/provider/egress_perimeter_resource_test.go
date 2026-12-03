@@ -27,7 +27,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cockroachdb/cockroach-cloud-sdk-go/v10/pkg/client"
+	"github.com/cockroachdb/cockroach-cloud-sdk-go/v11/pkg/client"
 	mock_client "github.com/cockroachdb/terraform-provider-cockroach/mock"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
@@ -764,9 +764,9 @@ func (f *egressRuleTestFixture) setupReplacementMocks(originalRule, replacementR
 			if atomic.LoadInt32(&originalDeleted) == 1 {
 				atomic.StoreInt32(&replacementCreated, 1)
 				replacementRule.Id = replacementRuleID
-				return &client.AddEgressRuleResponse{Rule: &replacementRule}, nil, nil
+				return &client.AddEgressRuleResponse{Rule: replacementRule}, nil, nil
 			}
-			return &client.AddEgressRuleResponse{Rule: &originalRule}, nil, nil
+			return &client.AddEgressRuleResponse{Rule: originalRule}, nil, nil
 		}).
 		AnyTimes()
 
@@ -870,7 +870,7 @@ func (f *egressRuleTestFixture) setupBasicMocks(rule client.EgressRule) *int32 {
 		AnyTimes()
 
 	f.mock.EXPECT().AddEgressRule(gomock.Any(), f.clusterID, gomock.Any()).
-		Return(&client.AddEgressRuleResponse{Rule: &rule}, nil, nil)
+		Return(&client.AddEgressRuleResponse{Rule: rule}, nil, nil)
 
 	f.mock.EXPECT().GetEgressRule(gomock.Any(), f.clusterID, f.ruleID).
 		DoAndReturn(func(ctx context.Context, cID, rID string) (*client.GetEgressRuleResponse, *http.Response, error) {
@@ -906,7 +906,7 @@ func (f *egressRuleTestFixture) setupUpdateMocks(originalRule, updatedRule clien
 		AnyTimes()
 
 	f.mock.EXPECT().AddEgressRule(gomock.Any(), f.clusterID, gomock.Any()).
-		Return(&client.AddEgressRuleResponse{Rule: &originalRule}, nil, nil)
+		Return(&client.AddEgressRuleResponse{Rule: originalRule}, nil, nil)
 
 	f.mock.EXPECT().GetEgressRule(gomock.Any(), f.clusterID, f.ruleID).
 		DoAndReturn(func(ctx context.Context, cID, rID string) (*client.GetEgressRuleResponse, *http.Response, error) {
@@ -924,7 +924,7 @@ func (f *egressRuleTestFixture) setupUpdateMocks(originalRule, updatedRule clien
 	f.mock.EXPECT().EditEgressRule(gomock.Any(), f.clusterID, f.ruleID, gomock.Any()).
 		DoAndReturn(func(ctx context.Context, cID, rID string, req *client.EditEgressRuleBody) (*client.EditEgressRuleResponse, *http.Response, error) {
 			atomic.StoreInt32(&state, 1)
-			return &client.EditEgressRuleResponse{Rule: &updatedRule}, nil, nil
+			return &client.EditEgressRuleResponse{Rule: updatedRule}, nil, nil
 		})
 
 	f.mock.EXPECT().DeleteEgressRule(gomock.Any(), f.clusterID, f.ruleID, gomock.Any()).

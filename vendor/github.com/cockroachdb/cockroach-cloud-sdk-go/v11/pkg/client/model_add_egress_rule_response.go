@@ -20,28 +20,38 @@ package client
 
 // AddEgressRuleResponse struct for AddEgressRuleResponse.
 type AddEgressRuleResponse struct {
-	Rule *EgressRule `json:"Rule,omitempty"`
+	Rule EgressRule `json:"Rule"`
 }
 
 // NewAddEgressRuleResponse instantiates a new AddEgressRuleResponse object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAddEgressRuleResponse() *AddEgressRuleResponse {
+func NewAddEgressRuleResponse(rule EgressRule) *AddEgressRuleResponse {
+	p := AddEgressRuleResponse{}
+	p.Rule = rule
+	return &p
+}
+
+// NewAddEgressRuleResponseWithDefaults instantiates a new AddEgressRuleResponse object.
+// This constructor will only assign default values to properties that have it defined,
+// but it doesn't guarantee that properties required by API are set
+func NewAddEgressRuleResponseWithDefaults() *AddEgressRuleResponse {
 	p := AddEgressRuleResponse{}
 	return &p
 }
 
-// GetRule returns the Rule field value if set, zero value otherwise.
+// GetRule returns the Rule field value.
 func (o *AddEgressRuleResponse) GetRule() EgressRule {
-	if o == nil || o.Rule == nil {
+	if o == nil {
 		var ret EgressRule
 		return ret
 	}
-	return *o.Rule
+
+	return o.Rule
 }
 
-// SetRule gets a reference to the given EgressRule and assigns it to the Rule field.
+// SetRule sets field value.
 func (o *AddEgressRuleResponse) SetRule(v EgressRule) {
-	o.Rule = &v
+	o.Rule = v
 }

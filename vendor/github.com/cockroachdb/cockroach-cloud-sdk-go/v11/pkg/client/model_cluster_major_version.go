@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-// ClusterMajorVersion For more information about CockroachDB cluster version support, see https://www.cockroachlabs.com/docs/releases/release-support-policy.html.
+// ClusterMajorVersion For more information about CockroachDB cluster version support, see https://docs.cockroachlabs.com/docs/releases/release-support-policy.
 type ClusterMajorVersion struct {
 	AllowedUpgrades []string                             `json:"allowed_upgrades"`
 	ReleaseType     ReleaseTypeType                      `json:"release_type"`

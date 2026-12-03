@@ -23,9 +23,9 @@ type RegionalDisruptorSpecification struct {
 	Azs *[]string `json:"azs,omitempty"`
 	// is_whole_region denotes whether the whole region should be disrupted.  If a specific pod or az is passed, this value should be false.
 	IsWholeRegion bool `json:"is_whole_region"`
-	// pods represents each individual CRDB pod name that should be disrupted. Pod names can be found using the [ListClusterNodes api](https://www.cockroachlabs.com/docs/api/cloud/v1#get-/api/v1/clusters/-cluster_id-/nodes).
+	// pods represents each individual CRDB pod name that should be disrupted. Pod names can be found using the [ListClusterNodes api](https://docs.cockroachlabs.com/docs/api/cloud/v1#get-/api/v1/clusters/-cluster_id-/nodes).
 	Pods *[]string `json:"pods,omitempty"`
-	// region_code is the cloud provider specific region code of the region. (i.e us-east1 for gcp, us-east-1 for aws, eastus for azure). Region names for each node the cluster can be found using the [ListClusterNodes api](https://www.cockroachlabs.com/docs/api/cloud/v1#get-/api/v1/clusters/-cluster_id-/nodes).
+	// region_code is the cloud provider specific region code of the region. (i.e us-east1 for gcp, us-east-1 for aws, eastus for azure). Region names for each node the cluster can be found using the [ListClusterNodes api](https://docs.cockroachlabs.com/docs/api/cloud/v1#get-/api/v1/clusters/-cluster_id-/nodes).
 	RegionCode string `json:"region_code"`
 }
 

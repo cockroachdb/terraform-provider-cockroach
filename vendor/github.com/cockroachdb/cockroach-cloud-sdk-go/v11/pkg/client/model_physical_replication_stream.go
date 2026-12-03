@@ -36,11 +36,11 @@ type PhysicalReplicationStream struct {
 	Id string `json:"id"`
 	// primary_cluster_id is the ID of the cluster that is being replicated.
 	PrimaryClusterId string `json:"primary_cluster_id"`
-	// replicated_time is the timestamp indicating the point up to which data has been replicated. The window between replicated_time and the actual time is known as replication lag. This field will be present when a replication stream is in the REPLICATING state.
+	// replicated_time is the timestamp indicating the point up to which data has been replicated. The window between replicated_time and the actual time is known as replication lag. This field is absent until the standby has copied the primary's existing data. Failover is available only once it is present.
 	ReplicatedTime *time.Time `json:"replicated_time,omitempty"`
-	// replication_lag_seconds is the replication lag (current time minus replicated time) in seconds. This field will be present when a replication stream is in the REPLICATING state.
+	// replication_lag_seconds is the replication lag (current time minus replicated time) in seconds. This field is present whenever replicated_time is.
 	ReplicationLagSeconds *int32 `json:"replication_lag_seconds,omitempty"`
-	// retained_time is the timestamp indicating the lower bound that the replication stream can failover to. This field will be present when a replication stream is in the REPLICATING state.
+	// retained_time is the timestamp indicating the lower bound that the replication stream can failover to. This field is absent until the standby reports it.
 	RetainedTime *time.Time `json:"retained_time,omitempty"`
 	// standby_cluster_id is the ID of the standby cluster that data is being replicated to.
 	StandbyClusterId string                      `json:"standby_cluster_id"`

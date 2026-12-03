@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Bumped version of cockroach-cloud-sdk-go from v10 to v11.
+
 ## [1.26.1] - 2026-11-20
 
 ### Fixed

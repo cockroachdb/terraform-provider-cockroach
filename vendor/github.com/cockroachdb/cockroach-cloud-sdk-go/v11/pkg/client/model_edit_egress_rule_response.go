@@ -18,31 +18,40 @@
 
 package client
 
-// UpdateApiKeySpecification struct for UpdateApiKeySpecification.
-type UpdateApiKeySpecification struct {
-	// name of the api key.
-	Name *string `json:"name,omitempty"`
+// EditEgressRuleResponse struct for EditEgressRuleResponse.
+type EditEgressRuleResponse struct {
+	Rule EgressRule `json:"Rule"`
 }
 
-// NewUpdateApiKeySpecification instantiates a new UpdateApiKeySpecification object.
+// NewEditEgressRuleResponse instantiates a new EditEgressRuleResponse object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewUpdateApiKeySpecification() *UpdateApiKeySpecification {
-	p := UpdateApiKeySpecification{}
+func NewEditEgressRuleResponse(rule EgressRule) *EditEgressRuleResponse {
+	p := EditEgressRuleResponse{}
+	p.Rule = rule
 	return &p
 }
 
-// GetName returns the Name field value if set, zero value otherwise.
-func (o *UpdateApiKeySpecification) GetName() string {
-	if o == nil || o.Name == nil {
-		var ret string
-		return ret
-	}
-	return *o.Name
+// NewEditEgressRuleResponseWithDefaults instantiates a new EditEgressRuleResponse object.
+// This constructor will only assign default values to properties that have it defined,
+// but it doesn't guarantee that properties required by API are set
+func NewEditEgressRuleResponseWithDefaults() *EditEgressRuleResponse {
+	p := EditEgressRuleResponse{}
+	return &p
 }
 
-// SetName gets a reference to the given string and assigns it to the Name field.
-func (o *UpdateApiKeySpecification) SetName(v string) {
-	o.Name = &v
+// GetRule returns the Rule field value.
+func (o *EditEgressRuleResponse) GetRule() EgressRule {
+	if o == nil {
+		var ret EgressRule
+		return ret
+	}
+
+	return o.Rule
+}
+
+// SetRule sets field value.
+func (o *EditEgressRuleResponse) SetRule(v EgressRule) {
+	o.Rule = v
 }

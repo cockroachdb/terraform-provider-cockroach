@@ -18,47 +18,33 @@
 
 package client
 
-// ListApiKeysResponse struct for ListApiKeysResponse.
-type ListApiKeysResponse struct {
-	ApiKeys    []ApiKey                  `json:"api_keys"`
+// ListServiceAccountsResponse struct for ListServiceAccountsResponse.
+type ListServiceAccountsResponse struct {
 	Pagination *KeysetPaginationResponse `json:"pagination,omitempty"`
+	// The service accounts matching the request filters.
+	ServiceAccounts []ServiceAccount `json:"service_accounts"`
 }
 
-// NewListApiKeysResponse instantiates a new ListApiKeysResponse object.
+// NewListServiceAccountsResponse instantiates a new ListServiceAccountsResponse object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewListApiKeysResponse(apiKeys []ApiKey) *ListApiKeysResponse {
-	p := ListApiKeysResponse{}
-	p.ApiKeys = apiKeys
+func NewListServiceAccountsResponse(serviceAccounts []ServiceAccount) *ListServiceAccountsResponse {
+	p := ListServiceAccountsResponse{}
+	p.ServiceAccounts = serviceAccounts
 	return &p
 }
 
-// NewListApiKeysResponseWithDefaults instantiates a new ListApiKeysResponse object.
+// NewListServiceAccountsResponseWithDefaults instantiates a new ListServiceAccountsResponse object.
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewListApiKeysResponseWithDefaults() *ListApiKeysResponse {
-	p := ListApiKeysResponse{}
+func NewListServiceAccountsResponseWithDefaults() *ListServiceAccountsResponse {
+	p := ListServiceAccountsResponse{}
 	return &p
-}
-
-// GetApiKeys returns the ApiKeys field value.
-func (o *ListApiKeysResponse) GetApiKeys() []ApiKey {
-	if o == nil {
-		var ret []ApiKey
-		return ret
-	}
-
-	return o.ApiKeys
-}
-
-// SetApiKeys sets field value.
-func (o *ListApiKeysResponse) SetApiKeys(v []ApiKey) {
-	o.ApiKeys = v
 }
 
 // GetPagination returns the Pagination field value if set, zero value otherwise.
-func (o *ListApiKeysResponse) GetPagination() KeysetPaginationResponse {
+func (o *ListServiceAccountsResponse) GetPagination() KeysetPaginationResponse {
 	if o == nil || o.Pagination == nil {
 		var ret KeysetPaginationResponse
 		return ret
@@ -67,6 +53,21 @@ func (o *ListApiKeysResponse) GetPagination() KeysetPaginationResponse {
 }
 
 // SetPagination gets a reference to the given KeysetPaginationResponse and assigns it to the Pagination field.
-func (o *ListApiKeysResponse) SetPagination(v KeysetPaginationResponse) {
+func (o *ListServiceAccountsResponse) SetPagination(v KeysetPaginationResponse) {
 	o.Pagination = &v
+}
+
+// GetServiceAccounts returns the ServiceAccounts field value.
+func (o *ListServiceAccountsResponse) GetServiceAccounts() []ServiceAccount {
+	if o == nil {
+		var ret []ServiceAccount
+		return ret
+	}
+
+	return o.ServiceAccounts
+}
+
+// SetServiceAccounts sets field value.
+func (o *ListServiceAccountsResponse) SetServiceAccounts(v []ServiceAccount) {
+	o.ServiceAccounts = v
 }

@@ -28,6 +28,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -88,7 +89,9 @@ var logExportAttributes = map[string]schema.Attribute{
 				},
 				"enable_sending_queue": schema.BoolAttribute{
 					Optional:            true,
-					MarkdownDescription: "Enables the sending queue for logs in this group. Only one group can have enable_sending_queue enabled.",
+					Computed:            true,
+					Default:             booldefault.StaticBool(false),
+					MarkdownDescription: "Enables the sending queue for logs in this group. Defaults to false. Only one group can have enable_sending_queue enabled.",
 				},
 			},
 		},
@@ -155,8 +158,7 @@ func (r *logExportConfigResource) Schema(
 ) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Log Export configuration for a cluster.\n\n`OTLP_HTTP` exports directly to an OTLP/HTTP destination and requires " +
-			"a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access. " +
-			"The `enable_sending_queue` option is not supported for `OTLP_HTTP`.",
+			"a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access.",
 		Attributes: logExportAttributes,
 	}
 }
@@ -195,20 +197,6 @@ func (r *logExportConfigResource) ValidateConfig(
 			if value.IsNull() {
 				resp.Diagnostics.AddAttributeError(path.Root("otlp_headers_wo").AtMapKey(name), "Invalid Attribute Value",
 					"otlp_headers_wo values must not be null.")
-			}
-		}
-		var groups types.List
-		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("groups"), &groups)...)
-		if resp.Diagnostics.HasError() {
-			return
-		}
-		for i, group := range groups.Elements() {
-			if group.IsNull() || group.IsUnknown() {
-				continue
-			}
-			if group.(types.Object).Attributes()["enable_sending_queue"].Equal(types.BoolValue(true)) {
-				resp.Diagnostics.AddAttributeError(path.Root("groups").AtListIndex(i).AtName("enable_sending_queue"),
-					"Invalid Attribute Combination", "enable_sending_queue is not supported for OTLP_HTTP.")
 			}
 		}
 		return
@@ -422,12 +410,8 @@ func loadLogExportIntoTerraformState(
 			} else {
 				groupMinLevel = types.StringValue(string(apiGroup.GetMinLevel()))
 			}
-			var groupEnableSendingQueue types.Bool
-			if apiGroup.EnableSendingQueue == nil {
-				groupEnableSendingQueue = types.BoolNull()
-			} else {
-				groupEnableSendingQueue = types.BoolValue(apiGroup.GetEnableSendingQueue())
-			}
+			// The API omits disabled queue flags, which have the same meaning as false.
+			groupEnableSendingQueue := types.BoolValue(apiGroup.GetEnableSendingQueue())
 			groups[group_idx] = LogExportGroup{
 				LogName:            types.StringValue(apiGroup.GetLogName()),
 				Channels:           channels,

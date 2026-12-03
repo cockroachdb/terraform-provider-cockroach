@@ -4,14 +4,14 @@ page_title: "cockroach_log_export_config Resource - terraform-provider-cockroach
 subcategory: ""
 description: |-
   Log Export configuration for a cluster.
-  OTLP_HTTP exports directly to an OTLP/HTTP destination and requires a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access. The enable_sending_queue option is not supported for OTLP_HTTP.
+  OTLP_HTTP exports directly to an OTLP/HTTP destination and requires a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access.
 ---
 
 # cockroach_log_export_config (Resource)
 
 Log Export configuration for a cluster.
 
-`OTLP_HTTP` exports directly to an OTLP/HTTP destination and requires a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access. The `enable_sending_queue` option is not supported for `OTLP_HTTP`.
+`OTLP_HTTP` exports directly to an OTLP/HTTP destination and requires a dedicated cluster with OTLP/HTTP log export enabled for its organization and cluster. Contact support to request access.
 
 ## Example Usage
 
@@ -140,7 +140,7 @@ Required:
 
 Optional:
 
-- `enable_sending_queue` (Boolean) Enables the sending queue for logs in this group. Only one group can have enable_sending_queue enabled.
+- `enable_sending_queue` (Boolean) Enables the sending queue for logs in this group. Defaults to false. Only one group can have enable_sending_queue enabled.
 - `min_level` (String) The minimum log level to filter to this log group.
 - `redact` (Boolean) Governs whether this log group should aggregate redacted logs if unset.
 

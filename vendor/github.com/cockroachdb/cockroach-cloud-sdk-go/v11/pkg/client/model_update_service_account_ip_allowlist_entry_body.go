@@ -18,30 +18,31 @@
 
 package client
 
-// DeleteEgressRuleResponse struct for DeleteEgressRuleResponse.
-type DeleteEgressRuleResponse struct {
-	Rule *EgressRule `json:"Rule,omitempty"`
+// UpdateServiceAccountIPAllowlistEntryBody struct for UpdateServiceAccountIPAllowlistEntryBody.
+type UpdateServiceAccountIPAllowlistEntryBody struct {
+	// name is an optional human-readable label for this entry. Omit it to leave the stored label unchanged; send an empty string to clear it.
+	Name *string `json:"name,omitempty"`
 }
 
-// NewDeleteEgressRuleResponse instantiates a new DeleteEgressRuleResponse object.
+// NewUpdateServiceAccountIPAllowlistEntryBody instantiates a new UpdateServiceAccountIPAllowlistEntryBody object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDeleteEgressRuleResponse() *DeleteEgressRuleResponse {
-	p := DeleteEgressRuleResponse{}
+func NewUpdateServiceAccountIPAllowlistEntryBody() *UpdateServiceAccountIPAllowlistEntryBody {
+	p := UpdateServiceAccountIPAllowlistEntryBody{}
 	return &p
 }
 
-// GetRule returns the Rule field value if set, zero value otherwise.
-func (o *DeleteEgressRuleResponse) GetRule() EgressRule {
-	if o == nil || o.Rule == nil {
-		var ret EgressRule
+// GetName returns the Name field value if set, zero value otherwise.
+func (o *UpdateServiceAccountIPAllowlistEntryBody) GetName() string {
+	if o == nil || o.Name == nil {
+		var ret string
 		return ret
 	}
-	return *o.Rule
+	return *o.Name
 }
 
-// SetRule gets a reference to the given EgressRule and assigns it to the Rule field.
-func (o *DeleteEgressRuleResponse) SetRule(v EgressRule) {
-	o.Rule = &v
+// SetName gets a reference to the given string and assigns it to the Name field.
+func (o *UpdateServiceAccountIPAllowlistEntryBody) SetName(v string) {
+	o.Name = &v
 }

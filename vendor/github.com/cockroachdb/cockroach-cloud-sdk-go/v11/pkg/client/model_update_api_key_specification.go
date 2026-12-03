@@ -18,30 +18,31 @@
 
 package client
 
-// GetPersonUsersByEmailResponse struct for GetPersonUsersByEmailResponse.
-type GetPersonUsersByEmailResponse struct {
-	User *PersonUserInfo `json:"user,omitempty"`
+// UpdateApiKeySpecification struct for UpdateApiKeySpecification.
+type UpdateApiKeySpecification struct {
+	// The new name of the api key. Required; must not be empty.
+	Name *string `json:"name,omitempty"`
 }
 
-// NewGetPersonUsersByEmailResponse instantiates a new GetPersonUsersByEmailResponse object.
+// NewUpdateApiKeySpecification instantiates a new UpdateApiKeySpecification object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetPersonUsersByEmailResponse() *GetPersonUsersByEmailResponse {
-	p := GetPersonUsersByEmailResponse{}
+func NewUpdateApiKeySpecification() *UpdateApiKeySpecification {
+	p := UpdateApiKeySpecification{}
 	return &p
 }
 
-// GetUser returns the User field value if set, zero value otherwise.
-func (o *GetPersonUsersByEmailResponse) GetUser() PersonUserInfo {
-	if o == nil || o.User == nil {
-		var ret PersonUserInfo
+// GetName returns the Name field value if set, zero value otherwise.
+func (o *UpdateApiKeySpecification) GetName() string {
+	if o == nil || o.Name == nil {
+		var ret string
 		return ret
 	}
-	return *o.User
+	return *o.Name
 }
 
-// SetUser gets a reference to the given PersonUserInfo and assigns it to the User field.
-func (o *GetPersonUsersByEmailResponse) SetUser(v PersonUserInfo) {
-	o.User = &v
+// SetName gets a reference to the given string and assigns it to the Name field.
+func (o *UpdateApiKeySpecification) SetName(v string) {
+	o.Name = &v
 }

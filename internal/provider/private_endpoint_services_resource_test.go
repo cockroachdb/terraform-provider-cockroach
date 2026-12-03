@@ -24,7 +24,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/cockroachdb/cockroach-cloud-sdk-go/v10/pkg/client"
+	"github.com/cockroachdb/cockroach-cloud-sdk-go/v11/pkg/client"
 	mock_client "github.com/cockroachdb/terraform-provider-cockroach/mock"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"

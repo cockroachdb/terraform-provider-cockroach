@@ -21,7 +21,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/cockroachdb/cockroach-cloud-sdk-go/v10/pkg/client"
+	"github.com/cockroachdb/cockroach-cloud-sdk-go/v11/pkg/client"
 	mock_client "github.com/cockroachdb/terraform-provider-cockroach/mock"
 	"github.com/golang/mock/gomock"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -42,7 +42,7 @@ func TestIntegrationPersonUserDataSource(t *testing.T) {
 
 	s.EXPECT().GetPersonUsersByEmail(gomock.Any(), &email).
 		Return(&client.GetPersonUsersByEmailResponse{
-			User: &client.PersonUserInfo{
+			User: client.PersonUserInfo{
 				Email: &email,
 				Id:    "test-id",
 			},

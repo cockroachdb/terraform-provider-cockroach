@@ -22,7 +22,7 @@ import (
 	"fmt"
 )
 
-// CurrencyType  - COCKROACH_CREDITS: COCKROACH_CREDITS is the same credits currency as CRDB_CLOUD_CREDITS, reported under its current name. Organizations on Continuum receive this value; all others continue to receive CRDB_CLOUD_CREDITS.
+// CurrencyType  - USD: USD is the currency representing the United States dollar.  - CRDB_CLOUD_CREDITS: CRDB_CLOUD_CREDITS is the credit currency for non-Continuum Cloud organizations.  - COCKROACH_CREDITS: COCKROACH_CREDITS is the credit currency for Continuum Cloud organizations.
 type CurrencyType string
 
 // List of Currency.Type.

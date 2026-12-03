@@ -22,7 +22,7 @@ package client
 type HostClusterCreateSpecification struct {
 	// cidr_range is the IPv4 range in CIDR format that will be used by the cluster. This is supported only on GCP, and must have a subnet mask no larger than /19. Defaults to \"172.28.0.0/14\".
 	CidrRange *string `json:"cidr_range,omitempty"`
-	// The CockroachDB major version for the cluster. i.e. v24.1. The latest version is used if omitted. The version passed must be one of the [currently supported versions](https://www.cockroachlabs.com/docs/releases/release-support-policy#supported-versions).
+	// The CockroachDB major version for the cluster. i.e. v24.1. The latest version is used if omitted. The version passed must be one of the [currently supported versions](https://docs.cockroachlabs.com/docs/releases/release-support-policy#supported-versions).
 	CockroachVersion  *string                              `json:"cockroach_version,omitempty"`
 	Hardware          DedicatedHardwareCreateSpecification `json:"hardware"`
 	NetworkVisibility *NetworkVisibilityType               `json:"network_visibility,omitempty"`

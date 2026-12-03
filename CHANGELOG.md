@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added support for `enable_sending_queue` on `OTLP_HTTP` log export groups in
+  `cockroach_log_export_config`. As with the other export types, only one group
+  can enable the sending queue, and the organization must have the sending
+  queue enabled.
+
 ### Changed
 
 - Bumped version of cockroach-cloud-sdk-go from v10 to v11.
+
+### Fixed
+
+- Explicitly setting `enable_sending_queue = false` in a
+  `cockroach_log_export_config` group no longer causes an inconsistent result
+  after apply when the API omits the disabled flag. Omitted queue flags now
+  default to `false` in Terraform state.
 
 ## [1.26.1] - 2026-11-20
 

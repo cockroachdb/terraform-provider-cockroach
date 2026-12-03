@@ -116,12 +116,14 @@ func TestIntegrationLogExportConfigResource(t *testing.T) {
 	}
 	updatedOChannels := []string{"SQL_SCHEMA"}
 	updatedExternalID := "test-external-id"
+	updatedResponseGroups := append([]client.LogExportGroup(nil), updatedGroups...)
+	updatedResponseGroups[0].EnableSendingQueue = nil
 	updatedLogExportClusterInfo := &client.LogExportClusterInfo{
 		ClusterId: &clusterID,
 		Spec: &client.LogExportClusterSpecification{
 			AuthPrincipal:   &authPrincipal,
 			LogName:         &logName,
-			Groups:          &updatedGroups,
+			Groups:          &updatedResponseGroups,
 			Redact:          &falseBool,
 			Type:            configType,
 			Region:          &region,
@@ -447,9 +449,10 @@ func TestIntegrationOTLPLogExportConfigResource(t *testing.T) {
 			s.EXPECT().DeleteLogExport(gomock.Any(), clusterID).Return(nil, httpOk, nil)
 
 			groups := []client.LogExportGroup{{
-				LogName:  "crdb-audit",
-				Channels: []string{"USER_ADMIN", "PRIVILEGES", "SENSITIVE_ACCESS"},
-				MinLevel: ptr(client.LOGLEVELTYPE_UNSPECIFIED),
+				LogName:            "crdb-audit",
+				Channels:           []string{"USER_ADMIN", "PRIVILEGES", "SENSITIVE_ACCESS"},
+				MinLevel:           ptr(client.LOGLEVELTYPE_UNSPECIFIED),
+				EnableSendingQueue: ptr(false),
 			}}
 			expectEnable := func(endpoint string, headers *map[string]string, redact bool) {
 				s.EXPECT().EnableLogExport(gomock.Any(), clusterID, &client.EnableLogExportBody{
@@ -528,6 +531,141 @@ func TestIntegrationOTLPLogExportConfigResource(t *testing.T) {
 			testOTLPLogExportConfigResource(t, clusterName, true)
 		})
 	}
+}
+
+// TestIntegrationOTLPLogExportConfigSendingQueue covers omitted queue defaults,
+// explicit disabling, and import when the API omits disabled queue flags.
+func TestIntegrationOTLPLogExportConfigSendingQueue(t *testing.T) {
+	skipIfTerraformBelowWriteOnly(t)
+	t.Setenv(CockroachAPIKey, "fake")
+	clusterID := uuid.Nil.String()
+	cluster := &client.Cluster{
+		Id:            clusterID,
+		CloudProvider: client.CLOUDPROVIDERTYPE_AWS,
+		State:         client.CLUSTERSTATETYPE_CREATED,
+		Config: client.ClusterConfig{
+			Dedicated: &client.DedicatedHardwareConfig{},
+		},
+	}
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	defer HookGlobal(&NewService, func(c *client.Client) client.Service { return s })()
+
+	var current *client.LogExportClusterInfo
+	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(cluster, httpOk, nil).AnyTimes()
+	s.EXPECT().GetLogExportInfo(gomock.Any(), clusterID).
+		DoAndReturn(func(context.Context, string) (*client.LogExportClusterInfo, *http.Response, error) {
+			return current, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().DeleteLogExport(gomock.Any(), clusterID).Return(nil, httpOk, nil)
+
+	endpoint := "https://logs.example.com"
+	headers := map[string]string{"authorization": "Bearer test"}
+	redact := false
+	groups := []client.LogExportGroup{
+		{
+			LogName:            "crdb-audit",
+			Channels:           []string{"SENSITIVE_ACCESS"},
+			MinLevel:           ptr(client.LOGLEVELTYPE_UNSPECIFIED),
+			EnableSendingQueue: ptr(true),
+		},
+		{
+			LogName:            "crdb-ops",
+			Channels:           []string{"OPS", "HEALTH"},
+			MinLevel:           ptr(client.LOGLEVELTYPE_UNSPECIFIED),
+			EnableSendingQueue: ptr(false),
+		},
+	}
+	respond := func(_ context.Context, _ string, req *client.EnableLogExportBody) (*client.LogExportClusterInfo, *http.Response, error) {
+		responseGroups := append([]client.LogExportGroup(nil), (*req.Groups)...)
+		for i := range responseGroups {
+			if !responseGroups[i].GetEnableSendingQueue() {
+				responseGroups[i].EnableSendingQueue = nil
+			}
+		}
+		current = &client.LogExportClusterInfo{
+			ClusterId: &clusterID,
+			Status:    ptr(client.LOGEXPORTSTATUS_ENABLED),
+			Spec: &client.LogExportClusterSpecification{
+				Type:            ptr(req.Type),
+				LogName:         ptr(req.LogName),
+				Groups:          &responseGroups,
+				Redact:          req.Redact,
+				OtlpEndpoint:    req.OtlpEndpoint,
+				OtlpHeaderNames: ptr([]string{"authorization"}),
+			},
+		}
+		return current, httpOk, nil
+	}
+	s.EXPECT().EnableLogExport(gomock.Any(), clusterID, &client.EnableLogExportBody{
+		Type:         client.LOGEXPORTTYPE_OTLP_HTTP,
+		LogName:      "logs",
+		Groups:       &groups,
+		OtlpEndpoint: &endpoint,
+		OtlpHeaders:  &headers,
+		Redact:       &redact,
+	}).DoAndReturn(respond)
+	disabledGroups := append([]client.LogExportGroup(nil), groups...)
+	disabledGroups[0].EnableSendingQueue = ptr(false)
+	s.EXPECT().EnableLogExport(gomock.Any(), clusterID, &client.EnableLogExportBody{
+		Type:         client.LOGEXPORTTYPE_OTLP_HTTP,
+		LogName:      "logs",
+		Groups:       &disabledGroups,
+		OtlpEndpoint: &endpoint,
+		Redact:       &redact,
+	}).DoAndReturn(respond)
+
+	config := fmt.Sprintf(`
+resource "cockroach_log_export_config" "test" {
+  id                      = %q
+  type                    = "OTLP_HTTP"
+  log_name                = "logs"
+  otlp_endpoint           = %q
+  otlp_headers_wo         = { authorization = "Bearer test" }
+  otlp_headers_wo_version = 1
+  redact                  = false
+  groups = [
+    {
+      log_name             = "crdb-audit"
+      channels             = ["SENSITIVE_ACCESS"]
+      enable_sending_queue = true
+    },
+    {
+      log_name = "crdb-ops"
+      channels = ["OPS", "HEALTH"]
+    },
+  ]
+}
+`, clusterID, endpoint)
+	resourceName := "cockroach_log_export_config.test"
+	disabled := strings.Replace(config, "enable_sending_queue = true", "enable_sending_queue = false", 1)
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "type", "OTLP_HTTP"),
+					resource.TestCheckResourceAttr(resourceName, "groups.0.enable_sending_queue", "true"),
+					resource.TestCheckResourceAttr(resourceName, "groups.1.enable_sending_queue", "false"),
+				),
+			},
+			{
+				Config: disabled,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "groups.0.enable_sending_queue", "false"),
+					resource.TestCheckResourceAttr(resourceName, "groups.1.enable_sending_queue", "false"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"otlp_headers_wo_version"},
+			},
+		},
+	})
 }
 
 func testOTLPLogExportConfigResource(t *testing.T, clusterName string, useMock bool) {
@@ -771,12 +909,6 @@ func TestIntegrationLogExportConfigValidation(t *testing.T) {
 			configType:  "GCP_CLOUD_LOGGING",
 			attributes:  "auth_principal = \"principal\"\notlp_headers_wo_version = 1",
 			expectError: "otlp_headers_wo_version can only be configured when type is OTLP_HTTP",
-		},
-		{
-			name:        "OTLP sending queue",
-			configType:  "OTLP_HTTP",
-			attributes:  "otlp_endpoint = \"https://logs.example.com\"\ngroups = [{ log_name = \"audit\", channels = [\"USER_ADMIN\"], enable_sending_queue = true }]",
-			expectError: "enable_sending_queue is not supported for OTLP_HTTP",
 		},
 		{
 			name:        "missing CloudWatch principal",

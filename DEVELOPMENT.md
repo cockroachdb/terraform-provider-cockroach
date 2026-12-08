@@ -200,6 +200,24 @@ resources and incurs cloud charges. The mocked counterpart runs with
 `go test ./internal/provider -run '^TestIntegrationMetricExportOTLPConfigResource$'`
 without creating cloud resources.
 
+### Service account IP allowlist acceptance test
+
+`TestAccServiceAccountAllowlistEntryResource` creates a service account and
+manages `cockroach_service_account_allow_list_entry` entries on it. The
+organization of `COCKROACH_API_KEY` must have the service account IP allowlist
+feature enabled, so the test also needs `COCKROACH_SA_IP_ALLOWLIST_ENABLED` set
+to any non-empty value and skips without it. The acceptance workflows do not set
+it, so CI does not run this test; its mocked counterparts run in regular PR
+checks.
+
+```shell
+TF_ACC=1 COCKROACH_SA_IP_ALLOWLIST_ENABLED=1 go test ./internal/provider -run '^TestAccServiceAccountAllowlistEntryResource$' -v
+```
+
+The entries go on the new service account, not the one `COCKROACH_API_KEY`
+belongs to, so the test cannot lock its own credentials out. It creates no
+clusters.
+
 ## Releasing
 
 The release process is documented in [RELEASE.md](RELEASE.md).

@@ -244,6 +244,14 @@ type AllowlistEntry struct {
 	ID        types.String `tfsdk:"id"`
 }
 
+type ServiceAccountAllowlistEntry struct {
+	ServiceAccountId types.String `tfsdk:"service_account_id"`
+	CidrIp           types.String `tfsdk:"cidr_ip"`
+	CidrMask         types.Int64  `tfsdk:"cidr_mask"`
+	Name             types.String `tfsdk:"name"`
+	ID               types.String `tfsdk:"id"`
+}
+
 type PrivateLinkServiceAWSDetail struct {
 	ServiceName         types.String   `tfsdk:"service_name"`
 	ServiceId           types.String   `tfsdk:"service_id"`

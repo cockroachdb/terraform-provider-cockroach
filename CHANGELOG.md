@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cockroach_log_export_config`. As with the other export types, only one group
   can enable the sending queue, and the organization must have the sending
   queue enabled.
+- Added the `cockroach_service_account_allow_list_entry` resource for
+  managing service account IP allowlist entries. Requires a feature flag to be
+  enabled on your organization.
 
 ### Changed
 

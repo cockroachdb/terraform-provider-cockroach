@@ -1828,6 +1828,32 @@ func (r *clusterResource) Update(
 		return
 	}
 
+	// The API refuses warm_sql_pods alongside any other change, so it goes in
+	// its own request, last, and only when it changed: an organization without
+	// the feature is refused even for a request that repeats the current value.
+	if warmSQLPods, ok := warmSQLPodsUpdate(plan.HostConfig, state.HostConfig); ok {
+		traceAPICall("UpdateCluster")
+		clusterObj, _, err = r.provider.service.UpdateCluster(ctx, state.ID.ValueString(),
+			&client.UpdateClusterSpecification{
+				Host: &client.HostClusterUpdateSpecification{WarmSqlPods: warmSQLPods},
+			})
+		if err != nil {
+			resp.Diagnostics.AddError("Error updating warm SQL pods", formatAPIErrorMessage(err))
+			return
+		}
+		// The change is applied in the background; this waits only for the
+		// cluster, not for the warm pods.
+		err = retry.RetryContext(ctx, updateTimeout,
+			waitForClusterReadyFunc(ctx, clusterObj.Id, r.provider.service, clusterObj))
+		if err != nil {
+			resp.Diagnostics.AddError(
+				"Cluster update failed",
+				fmt.Sprintf("Cluster is not ready: %v", formatAPIErrorMessage(err)),
+			)
+			return
+		}
+	}
+
 	// Handle any backup configuration updates
 	var remoteBackupConfig *client.BackupConfiguration
 
@@ -2011,6 +2037,19 @@ func sortRegionsByPlan(regions *[]client.Region, plan []Region) {
 	sort.SliceStable(*regions, func(i, j int) bool {
 		return ordinalFor((*regions)[i].Name) < ordinalFor((*regions)[j].Name)
 	})
+}
+
+// warmSQLPodsUpdate returns the warm_sql_pods value to send in an update, and
+// whether to send one: only when the planned value is known and differs from
+// the prior state, including a change from null.
+func warmSQLPodsUpdate(plan, state *HostClusterConfig) (*int32, bool) {
+	if plan == nil || !IsKnown(plan.WarmSqlPods) {
+		return nil, false
+	}
+	if state != nil && IsKnown(state.WarmSqlPods) && state.WarmSqlPods.Equal(plan.WarmSqlPods) {
+		return nil, false
+	}
+	return ptr(int32(plan.WarmSqlPods.ValueInt64())), true
 }
 
 // warmSQLPodsFromAPI returns the warm_sql_pods state value. The API leaves

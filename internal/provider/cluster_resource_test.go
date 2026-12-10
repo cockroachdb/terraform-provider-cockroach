@@ -5499,11 +5499,13 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 // it, and verifies that import and the data source round-trip the host block.
 func TestAccHostClusterResource(t *testing.T) {
 	t.Skip("Skipping until acceptance tests can target a Cockroach Continuum " +
-		"organization; see CNSL-2895.")
+		"organization; see CNSL-2895. The Continuum test org also needs " +
+		"HostWarmPoolConfigEnabled for the warm SQL pod steps.")
 	t.Parallel()
 	clusterName := fmt.Sprintf("%s-host-%s", tfTestPrefix, GenerateRandomString(3))
 
-	cfg := func(storage, nodes int) string {
+	// warm is either empty or a warm_sql_pods assignment for the host block.
+	cfg := func(storage, nodes int, warm string) string {
 		return fmt.Sprintf(`
 resource "cockroach_cluster" "test" {
   name           = "%s"
@@ -5512,6 +5514,7 @@ resource "cockroach_cluster" "test" {
   host = {
     storage_gib      = %d
     num_virtual_cpus = 4
+    %s
   }
   regions = [
     { name = "`+testRegion+`", node_count = %d },
@@ -5521,7 +5524,16 @@ resource "cockroach_cluster" "test" {
 data "cockroach_cluster" "test" {
   id = cockroach_cluster.test.id
 }
-`, clusterName, storage, nodes)
+`, clusterName, storage, warm, nodes)
+	}
+	warmStep := func(n string) resource.TestStep {
+		return resource.TestStep{
+			Config: cfg(35, 6, "warm_sql_pods = "+n),
+			Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", n),
+				resource.TestCheckResourceAttr("data.cockroach_cluster.test", "host.warm_sql_pods", n),
+			),
+		}
 	}
 
 	resource.Test(t, resource.TestCase{
@@ -5530,7 +5542,7 @@ data "cockroach_cluster" "test" {
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: cfg(15, 3),
+				Config: cfg(15, 3, ""),
 				Check: resource.ComposeTestCheckFunc(
 					testCheckCockroachClusterExists("cockroach_cluster.test"),
 					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.num_virtual_cpus", "4"),
@@ -5539,12 +5551,15 @@ data "cockroach_cluster" "test" {
 				),
 			},
 			{
-				Config: cfg(35, 6),
+				Config: cfg(35, 6, ""),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.storage_gib", "35"),
 					resource.TestCheckResourceAttr("cockroach_cluster.test", "regions.0.node_count", "6"),
 				),
 			},
+			warmStep("30"),
+			warmStep("40"),
+			warmStep("0"),
 			{
 				ResourceName:      "cockroach_cluster.test",
 				ImportState:       true,

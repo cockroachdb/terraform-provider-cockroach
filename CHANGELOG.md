@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the `cockroach_service_account_allow_list_entry` resource for
   managing service account IP allowlist entries. Requires a feature flag to be
   enabled on your organization.
+- Added `host.warm_sql_pods` to the `cockroach_cluster` resource and data source
+  to set how many warm SQL pods each region of a host cluster keeps. Limited
+  Access: requires a feature flag to be enabled for the organization.
 
 ### Changed
 

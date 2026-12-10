@@ -344,6 +344,7 @@ Optional:
 - `disk_iops` (Number) Number of disk I/O operations per second that are permitted on each node in the cluster. Only configurable for AWS clusters during creation. For GCP clusters, this value is ignored and the cloud provider default is used. Omit this attribute to use the server-side default based on machine type and storage size. The provisioned value may differ from the requested value.
 - `num_virtual_cpus` (Number) Number of virtual CPUs per node in the cluster. Must be at least 4. Mutually exclusive with per-region `regions[].num_virtual_cpus`. One of `num_virtual_cpus` or `regions[].num_virtual_cpus` is required.
 - `storage_gib` (Number) Storage amount per node in GiB.
+- `warm_sql_pods` (Number) Limited Access: Number of warm SQL pods each region of the host cluster keeps. A warm SQL pod is started ahead of need, so a virtual cluster that wakes up takes one instead of waiting for a new pod. The value applies to the pool that new virtual cluster pods land on in each region. Each warm SQL pod reserves about 1 GB of memory on the host's nodes in its region. The value is not checked against the host's capacity; pods the host cannot hold stay pending. Omit to leave the current value unchanged (the computed default on a new cluster); set `0` to return to the computed default. Allowed values are `0` and `3` to `500`. The change is applied in the background after apply returns. Requires a feature flag to be enabled for the organization.
 
 Read-Only:
 

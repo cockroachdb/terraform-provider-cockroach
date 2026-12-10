@@ -124,7 +124,7 @@ Read-Only:
 - `memory_gib` (Number) Memory per node in GiB.
 - `num_virtual_cpus` (Number) Number of virtual CPUs per node in the cluster.
 - `storage_gib` (Number) Storage amount per node in GiB.
-- `warm_sql_pods` (Number) Number of warm SQL pods each region of the host cluster keeps. 0 when no value is set and each region keeps its computed default. Null when warm SQL pod configuration is not enabled for the organization.
+- `warm_sql_pods` (Number) Number of warm SQL pods each region of the host cluster keeps. 0 when no value is set and each region keeps its computed default. Null when warm SQL pod configuration is not enabled for the organization or the value could not be read.
 
 
 <a id="nestedatt--regions"></a>

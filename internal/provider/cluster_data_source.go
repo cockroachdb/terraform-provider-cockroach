@@ -216,7 +216,7 @@ func (d *clusterDataSource) Schema(
 					},
 					"warm_sql_pods": schema.Int64Attribute{
 						Computed:    true,
-						Description: "Number of warm SQL pods each region of the host cluster keeps. 0 when no value is set and each region keeps its computed default. Null when warm SQL pod configuration is not enabled for the organization.",
+						Description: "Number of warm SQL pods each region of the host cluster keeps. 0 when no value is set and each region keeps its computed default. Null when warm SQL pod configuration is not enabled for the organization or the value could not be read.",
 					},
 				},
 			},

@@ -999,8 +999,8 @@ func (r *clusterResource) Create(
 			hardware.DiskIops = &diskiops
 		}
 		host.Hardware = hardware
-		// At create, 0 and omitted both mean the computed default. Sending 0
-		// would still be refused for an organization without the feature.
+		// At create, 0 and omitted both mean the computed default, so 0 is not
+		// sent.
 		if IsKnown(cfg.WarmSqlPods) && cfg.WarmSqlPods.ValueInt64() > 0 {
 			host.WarmSqlPods = ptr(int32(cfg.WarmSqlPods.ValueInt64()))
 		}
@@ -2041,12 +2041,19 @@ func sortRegionsByPlan(regions *[]client.Region, plan []Region) {
 
 // warmSQLPodsUpdate returns the warm_sql_pods value to send in an update, and
 // whether to send one: only when the planned value is known and differs from
-// the prior state, including a change from null.
+// the prior state. A change from null to 0 is not sent. State is null only
+// when the API has never reported a warm pool for the cluster, and both mean
+// the computed default, while an organization without the feature refuses
+// even a 0, which would fail every apply.
 func warmSQLPodsUpdate(plan, state *HostClusterConfig) (*int32, bool) {
 	if plan == nil || !IsKnown(plan.WarmSqlPods) {
 		return nil, false
 	}
-	if state != nil && IsKnown(state.WarmSqlPods) && state.WarmSqlPods.Equal(plan.WarmSqlPods) {
+	stateKnown := state != nil && IsKnown(state.WarmSqlPods)
+	if stateKnown && state.WarmSqlPods.Equal(plan.WarmSqlPods) {
+		return nil, false
+	}
+	if !stateKnown && plan.WarmSqlPods.ValueInt64() == 0 {
 		return nil, false
 	}
 	return ptr(int32(plan.WarmSqlPods.ValueInt64())), true

@@ -6871,7 +6871,6 @@ func TestIntegrationHostClusterImportWithoutWarmPool(t *testing.T) {
 	})()
 
 	cluster := warmPoolHostCluster(clusterID, clusterName, 15, nil)
-	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&cluster, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
@@ -6884,13 +6883,19 @@ func TestIntegrationHostClusterImportWithoutWarmPool(t *testing.T) {
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: config,
-				Check:  resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
-			},
-			{
-				ResourceName:      "cockroach_cluster.test",
-				ImportState:       true,
-				ImportStateVerify: true,
+				// Importing first, and persisting it, makes the next step plan
+				// against the imported state.
+				Config:             config,
+				ResourceName:       "cockroach_cluster.test",
+				ImportState:        true,
+				ImportStateId:      clusterID,
+				ImportStatePersist: true,
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if v, ok := states[0].Attributes["host.warm_sql_pods"]; ok && v != "" {
+						return fmt.Errorf("expected host.warm_sql_pods to be null after import, got %q", v)
+					}
+					return nil
+				},
 			},
 			{
 				Config:   config,
@@ -6985,6 +6990,10 @@ func TestWarmSQLPodsUpdate(t *testing.T) {
 	got, ok = warmSQLPodsUpdate(v(30), null)
 	require.True(t, ok)
 	require.Equal(t, int32(30), *got)
+	// null and 0 both mean the computed default, and an organization without
+	// the feature refuses even a 0.
+	_, ok = warmSQLPodsUpdate(v(0), null)
+	require.False(t, ok)
 	_, ok = warmSQLPodsUpdate(v(30), v(30))
 	require.False(t, ok)
 	_, ok = warmSQLPodsUpdate(unknown, v(30))
@@ -7229,6 +7238,14 @@ func TestIntegrationHostClusterLabelsOnlyNoWarmCall(t *testing.T) {
 					resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
 				),
 			},
+			{
+				// Writing the default explicitly sends nothing.
+				Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 0", `labels = { team = "db" }`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+				),
+			},
 		},
 	})
 }
@@ -7296,6 +7313,43 @@ func TestIntegrationHostClusterWarmCall403(t *testing.T) {
 					m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(50)),
 					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.storage_gib", "100"),
 					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "50"),
+				),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmPoolHiddenAfterSet verifies that when the API
+// stops reporting the warm pool after a value was set, as it does once the
+// organization's feature is turned off while the value keeps applying, the
+// value stays in state and is never resent.
+func TestIntegrationHostClusterWarmPoolHiddenAfterSet(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-hidden-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{Configured: 30})
+	defer restore()
+
+	hide := func() {
+		host := *m.cluster.Config.Host
+		host.WarmPool = nil
+		m.cluster.Config.Host = &host
+		m.calls = nil
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", "")},
+			{
+				PreConfig: hide,
+				Config:    warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", ""),
+				PlanOnly:  true,
+			},
+			{
+				Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", `labels = { team = "db" }`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "30"),
 				),
 			},
 		},

@@ -6884,3 +6884,75 @@ func TestIntegrationHostClusterImportWithoutWarmPool(t *testing.T) {
 		},
 	})
 }
+
+// TestIntegrationHostClusterCreateWarmSQLPods verifies that create sends
+// warm_sql_pods only for a value above 0, since at create 0 and omitted both
+// mean the computed default.
+func TestIntegrationHostClusterCreateWarmSQLPods(t *testing.T) {
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	for _, tc := range []struct {
+		name      string
+		extraHost string
+		wantSent  *int32
+		pool      *client.HostWarmPool
+		check     resource.TestCheckFunc
+	}{
+		{
+			name:      "set",
+			extraHost: "warm_sql_pods = 30",
+			wantSent:  ptr(int32(30)),
+			pool:      &client.HostWarmPool{Configured: 30},
+			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "30"),
+		},
+		{
+			name:      "zero",
+			extraHost: "warm_sql_pods = 0",
+			pool:      &client.HostWarmPool{Configured: 0},
+			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+		},
+		{
+			name:  "omitted",
+			check: resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusterName := fmt.Sprintf("%s-host-warm-%s", tfTestPrefix, GenerateRandomString(3))
+			clusterID := uuid.Nil.String()
+			ctrl := gomock.NewController(t)
+			s := mock_client.NewMockService(ctrl)
+			defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+				return s
+			})()
+
+			cluster := warmPoolHostCluster(clusterID, clusterName, 15, tc.pool)
+			s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+				func(_ context.Context, req *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+					got := req.Spec.Host.WarmSqlPods
+					switch {
+					case tc.wantSent == nil && got != nil:
+						return nil, nil, fmt.Errorf("expected no warm_sql_pods, got %d", *got)
+					case tc.wantSent != nil && (got == nil || *got != *tc.wantSent):
+						return nil, nil, fmt.Errorf("expected warm_sql_pods %d, got %v", *tc.wantSent, got)
+					}
+					return &cluster, nil, nil
+				})
+			s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
+				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
+			s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
+
+			resource.Test(t, resource.TestCase{
+				IsUnitTest:               true,
+				PreCheck:                 func() { testAccPreCheck(t) },
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{{
+					Config: warmPoolHostConfig(clusterName, 15, tc.extraHost, ""),
+					Check:  tc.check,
+				}},
+			})
+		})
+	}
+}

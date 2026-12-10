@@ -999,6 +999,11 @@ func (r *clusterResource) Create(
 			hardware.DiskIops = &diskiops
 		}
 		host.Hardware = hardware
+		// At create, 0 and omitted both mean the computed default. Sending 0
+		// would still be refused for an organization without the feature.
+		if IsKnown(cfg.WarmSqlPods) && cfg.WarmSqlPods.ValueInt64() > 0 {
+			host.WarmSqlPods = ptr(int32(cfg.WarmSqlPods.ValueInt64()))
+		}
 		// Network visibility is left to the server, which makes every host
 		// cluster private.
 		if cfg.CidrRange.ValueString() != "" {

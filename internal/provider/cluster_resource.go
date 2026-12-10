@@ -477,6 +477,17 @@ func (r *clusterResource) Schema(
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
+					"warm_sql_pods": schema.Int64Attribute{
+						Optional: true,
+						Computed: true,
+						Validators: []validator.Int64{
+							int64validator.Any(int64validator.OneOf(0), int64validator.Between(3, 500)),
+						},
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
+						MarkdownDescription: "Limited Access: Number of warm SQL pods each region of the host cluster keeps. A warm SQL pod is started ahead of need, so a virtual cluster that wakes up takes one instead of waiting for a new pod. The value applies to the pool that new virtual cluster pods land on in each region. Each warm SQL pod reserves about 1 GB of memory on the host's nodes in its region. The value is not checked against the host's capacity; pods the host cannot hold stay pending. Omit to leave the current value unchanged (the computed default on a new cluster); set `0` to return to the computed default. Allowed values are `0` and `3` to `500`. The change is applied in the background after apply returns. Requires a feature flag to be enabled for the organization.",
+					},
 				},
 			},
 			"regions": schema.ListNestedAttribute{
@@ -1997,6 +2008,20 @@ func sortRegionsByPlan(regions *[]client.Region, plan []Region) {
 	})
 }
 
+// warmSQLPodsFromAPI returns the warm_sql_pods state value. The API leaves
+// warm_pool null when the organization's flag is off or the read failed, while
+// any value already set keeps applying, so a null pool keeps the prior value
+// rather than reporting a change Terraform would then try to send.
+func warmSQLPodsFromAPI(pool *client.HostWarmPool, prior *HostClusterConfig) types.Int64 {
+	if pool != nil {
+		return types.Int64Value(int64(pool.Configured))
+	}
+	if prior != nil && IsKnown(prior.WarmSqlPods) {
+		return prior.WarmSqlPods
+	}
+	return types.Int64Null()
+}
+
 // loadClusterToTerraformState translates the cluster from an API response into the
 // TF provider model. It's used in both the cluster resource and data source. The plan,
 // if available, is used to determine the sort order of the cluster's regions, as well as
@@ -2168,6 +2193,11 @@ func loadClusterToTerraformState(
 			DiskIops:       types.Int64Value(int64(clusterObj.Config.Host.DiskIops)),
 			CidrRange:      types.StringValue(clusterObj.CidrRange),
 		}
+		var priorHost *HostClusterConfig
+		if plan != nil {
+			priorHost = plan.HostConfig
+		}
+		state.HostConfig.WarmSqlPods = warmSQLPodsFromAPI(clusterObj.Config.Host.WarmPool, priorHost)
 	}
 
 	// If backupConfig is nil, consider it unknown and populate it as such.

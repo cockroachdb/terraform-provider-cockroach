@@ -214,6 +214,10 @@ func (d *clusterDataSource) Schema(
 						Computed:    true,
 						Description: "The IPv4 range in CIDR format that is in use by the cluster. It is only set on GCP clusters and is otherwise empty.",
 					},
+					"warm_sql_pods": schema.Int64Attribute{
+						Computed:    true,
+						Description: "Number of warm SQL pods each region of the host cluster keeps. 0 when no value is set and each region keeps its computed default. Null when warm SQL pod configuration is not enabled for the organization.",
+					},
 				},
 			},
 			"regions": schema.ListNestedAttribute{

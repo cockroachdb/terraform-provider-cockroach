@@ -89,3 +89,5 @@ require (
 	gopkg.in/yaml.v2 v2.3.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/cockroachdb/cockroach-cloud-sdk-go/v11 => /private/tmp/claude-502/s/937487422587/scratchpad/sdk-warm

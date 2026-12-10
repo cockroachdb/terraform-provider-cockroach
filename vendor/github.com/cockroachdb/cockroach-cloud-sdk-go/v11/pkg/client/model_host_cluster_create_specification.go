@@ -32,6 +32,8 @@ type HostClusterCreateSpecification struct {
 	RegionNodes map[string]int32 `json:"region_nodes"`
 	// Preview: restrict_egress_traffic if set, results in an egress traffic policy of default-deny at creation time.
 	RestrictEgressTraffic *bool `json:"restrict_egress_traffic,omitempty"`
+	// Limited Access: warm_sql_pods sets how many warm SQL pods each region of the host keeps. Omit it, or set 0, to use the computed default; otherwise set a value from 3 to 500.
+	WarmSqlPods *int32 `json:"warm_sql_pods,omitempty"`
 }
 
 // NewHostClusterCreateSpecification instantiates a new HostClusterCreateSpecification object.

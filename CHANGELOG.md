@@ -23,7 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Explicitly setting `enable_sending_queue = false` in a
   `cockroach_log_export_config` group no longer causes an inconsistent result
   after apply when the API omits the disabled flag. Omitted queue flags now
-  default to `false` in Terraform state.
+  default to `false` in Terraform state. Existing resources pick this up on the
+  next refresh. A plan run with `-refresh=false` instead shows a one-time
+  update that resubmits the unchanged configuration.
 
 ## [1.26.1] - 2026-11-20
 

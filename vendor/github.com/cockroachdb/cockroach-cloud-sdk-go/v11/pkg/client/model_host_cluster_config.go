@@ -29,7 +29,8 @@ type HostClusterConfig struct {
 	// num_virtual_cpus is the number of virtual CPUs per node in the cluster.
 	NumVirtualCpus int32 `json:"num_virtual_cpus"`
 	// storage_gib is the number of storage GiB per node in the cluster.
-	StorageGib int32 `json:"storage_gib"`
+	StorageGib int32         `json:"storage_gib"`
+	WarmPool   *HostWarmPool `json:"warm_pool,omitempty"`
 }
 
 // NewHostClusterConfig instantiates a new HostClusterConfig object.

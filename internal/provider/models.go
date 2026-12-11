@@ -71,6 +71,8 @@ type HostClusterConfig struct {
 	MemoryGib      types.Float64 `tfsdk:"memory_gib"`
 	DiskIops       types.Int64   `tfsdk:"disk_iops"`
 	CidrRange      types.String  `tfsdk:"cidr_range"`
+	// WarmSqlPods is not hardware, so hardware and applyHardware leave it out.
+	WarmSqlPods types.Int64 `tfsdk:"warm_sql_pods"`
 }
 
 // hardware returns a copy of the block in the dedicated shape it is a subset

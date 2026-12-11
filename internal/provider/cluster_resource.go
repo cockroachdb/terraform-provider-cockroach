@@ -477,6 +477,17 @@ func (r *clusterResource) Schema(
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
+					"warm_sql_pods": schema.Int64Attribute{
+						Optional: true,
+						Computed: true,
+						Validators: []validator.Int64{
+							int64validator.Any(int64validator.OneOf(0), int64validator.Between(3, 500)),
+						},
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
+						MarkdownDescription: "Limited Access: Number of warm SQL pods each region of the host cluster keeps. A warm SQL pod is started ahead of need, so a virtual cluster that wakes up takes one instead of waiting for a new pod. The value applies to the pool that new virtual cluster pods land on in each region. Each warm SQL pod reserves about 1 GB of memory on the host's nodes in its region. The value is not checked against the host's capacity; pods the host cannot hold stay pending. Omit to leave the current value unchanged (the computed default on a new cluster); set `0` to return to the computed default. Allowed values are `0` and `3` to `500`. The change is applied in the background after apply returns. Requires a feature flag to be enabled for the organization.",
+					},
 				},
 			},
 			"regions": schema.ListNestedAttribute{
@@ -988,6 +999,11 @@ func (r *clusterResource) Create(
 			hardware.DiskIops = &diskiops
 		}
 		host.Hardware = hardware
+		// At create, 0 and omitted both mean the computed default, so 0 is not
+		// sent.
+		if IsKnown(cfg.WarmSqlPods) && cfg.WarmSqlPods.ValueInt64() > 0 {
+			host.WarmSqlPods = ptr(int32(cfg.WarmSqlPods.ValueInt64()))
+		}
 		// Network visibility is left to the server, which makes every host
 		// cluster private.
 		if cfg.CidrRange.ValueString() != "" {
@@ -1812,6 +1828,32 @@ func (r *clusterResource) Update(
 		return
 	}
 
+	// The API refuses warm_sql_pods alongside any other change, so it goes in
+	// its own request, last, and only when it changed: an organization without
+	// the feature is refused even for a request that repeats the current value.
+	if warmSQLPods, ok := warmSQLPodsUpdate(plan.HostConfig, state.HostConfig); ok {
+		traceAPICall("UpdateCluster")
+		clusterObj, _, err = r.provider.service.UpdateCluster(ctx, state.ID.ValueString(),
+			&client.UpdateClusterSpecification{
+				Host: &client.HostClusterUpdateSpecification{WarmSqlPods: warmSQLPods},
+			})
+		if err != nil {
+			resp.Diagnostics.AddError("Error updating warm SQL pods", formatAPIErrorMessage(err))
+			return
+		}
+		// The change is applied in the background; this waits only for the
+		// cluster, not for the warm pods.
+		err = retry.RetryContext(ctx, updateTimeout,
+			waitForClusterReadyFunc(ctx, clusterObj.Id, r.provider.service, clusterObj))
+		if err != nil {
+			resp.Diagnostics.AddError(
+				"Cluster update failed",
+				fmt.Sprintf("Cluster is not ready: %v", formatAPIErrorMessage(err)),
+			)
+			return
+		}
+	}
+
 	// Handle any backup configuration updates
 	var remoteBackupConfig *client.BackupConfiguration
 
@@ -1997,6 +2039,40 @@ func sortRegionsByPlan(regions *[]client.Region, plan []Region) {
 	})
 }
 
+// warmSQLPodsUpdate returns the warm_sql_pods value to send in an update, and
+// whether to send one: only when the planned value is known and differs from
+// the prior state. A change from null to 0 is not sent. State is null only
+// when the API has never reported a warm pool for the cluster, and both mean
+// the computed default, while an organization without the feature refuses
+// even a 0, which would fail every apply.
+func warmSQLPodsUpdate(plan, state *HostClusterConfig) (*int32, bool) {
+	if plan == nil || !IsKnown(plan.WarmSqlPods) {
+		return nil, false
+	}
+	stateKnown := state != nil && IsKnown(state.WarmSqlPods)
+	if stateKnown && state.WarmSqlPods.Equal(plan.WarmSqlPods) {
+		return nil, false
+	}
+	if !stateKnown && plan.WarmSqlPods.ValueInt64() == 0 {
+		return nil, false
+	}
+	return ptr(int32(plan.WarmSqlPods.ValueInt64())), true
+}
+
+// warmSQLPodsFromAPI returns the warm_sql_pods state value. The API leaves
+// warm_pool null when the organization's flag is off, while any value already
+// set keeps applying, so a null pool keeps the prior value rather than
+// reporting a change Terraform would then try to send.
+func warmSQLPodsFromAPI(pool *client.HostWarmPool, prior *HostClusterConfig) types.Int64 {
+	if pool != nil {
+		return types.Int64Value(int64(pool.CountPerRegion))
+	}
+	if prior != nil && IsKnown(prior.WarmSqlPods) {
+		return prior.WarmSqlPods
+	}
+	return types.Int64Null()
+}
+
 // loadClusterToTerraformState translates the cluster from an API response into the
 // TF provider model. It's used in both the cluster resource and data source. The plan,
 // if available, is used to determine the sort order of the cluster's regions, as well as
@@ -2168,6 +2244,11 @@ func loadClusterToTerraformState(
 			DiskIops:       types.Int64Value(int64(clusterObj.Config.Host.DiskIops)),
 			CidrRange:      types.StringValue(clusterObj.CidrRange),
 		}
+		var priorHost *HostClusterConfig
+		if plan != nil {
+			priorHost = plan.HostConfig
+		}
+		state.HostConfig.WarmSqlPods = warmSQLPodsFromAPI(clusterObj.Config.Host.WarmPool, priorHost)
 	}
 
 	// If backupConfig is nil, consider it unknown and populate it as such.

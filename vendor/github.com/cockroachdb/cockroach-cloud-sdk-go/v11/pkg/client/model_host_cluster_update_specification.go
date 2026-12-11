@@ -27,6 +27,8 @@ type HostClusterUpdateSpecification struct {
 	RegionMachineSpecs *map[string]DedicatedMachineTypeSpecification `json:"region_machine_specs,omitempty"`
 	// Region keys should match the cloud provider's zone code. For example, for Oregon, set region_name to \"us-west2\" for GCP and \"us-west-2\" for AWS. Values represent the node count.
 	RegionNodes *map[string]int32 `json:"region_nodes,omitempty"`
+	// Limited Access: warm_sql_pods sets how many warm SQL pods each region of the host keeps. Omit it to leave the setting unchanged, set 0 to clear it back to the computed default, or set a value from 3 to 500. A request that sets warm_sql_pods cannot change anything else.
+	WarmSqlPods *int32 `json:"warm_sql_pods,omitempty"`
 }
 
 // NewHostClusterUpdateSpecification instantiates a new HostClusterUpdateSpecification object.

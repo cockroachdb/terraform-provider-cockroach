@@ -20,8 +20,8 @@ package client
 
 // HostWarmPool is a host cluster's warm SQL pod setting and the number of warm SQL pods each region keeps as a result. Limited Access.
 type HostWarmPool struct {
-	// configured is the warm SQL pod count per region set through warm_sql_pods, or 0 when none is set.
-	Configured int32 `json:"configured"`
-	// region_targets maps each region code to the number of warm SQL pods the region targets.
+	// count_per_region is the number of warm SQL pods each region of the host keeps, set through warm_sql_pods; the same count applies to every region. It is 0 when none is set, in which case each region keeps a default based on its node count; region_targets shows each region's resulting value.
+	CountPerRegion int32 `json:"count_per_region"`
+	// region_targets is read-only. It maps each region code to the number of warm SQL pods that region currently targets: count_per_region when it is set, otherwise the region's default. Cockroach Labs can override the warm pool size of a specific host; while it does, region_targets shows the override.
 	RegionTargets map[string]int32 `json:"region_targets"`
 }

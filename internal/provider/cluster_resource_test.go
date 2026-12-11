@@ -5830,7 +5830,7 @@ func TestLoadClusterToTerraformStateHost(t *testing.T) {
 	t.Run("maps configured warm SQL pods", func(t *testing.T) {
 		withPool := cluster
 		host := *cluster.Config.Host
-		host.WarmPool = &client.HostWarmPool{Configured: 30, RegionTargets: map[string]int32{testRegion: 30}}
+		host.WarmPool = &client.HostWarmPool{CountPerRegion: 30, RegionTargets: map[string]int32{testRegion: 30}}
 		withPool.Config.Host = &host
 		var state CockroachCluster
 		diags := loadClusterToTerraformState(ctx, &withPool, nil, &state, nil)
@@ -5856,8 +5856,8 @@ func TestLoadClusterToTerraformStateHost(t *testing.T) {
 
 func TestWarmSQLPodsFromAPI(t *testing.T) {
 	prior := &HostClusterConfig{WarmSqlPods: types.Int64Value(30)}
-	require.Equal(t, types.Int64Value(50), warmSQLPodsFromAPI(&client.HostWarmPool{Configured: 50}, prior))
-	require.Equal(t, types.Int64Value(0), warmSQLPodsFromAPI(&client.HostWarmPool{Configured: 0}, prior))
+	require.Equal(t, types.Int64Value(50), warmSQLPodsFromAPI(&client.HostWarmPool{CountPerRegion: 50}, prior))
+	require.Equal(t, types.Int64Value(0), warmSQLPodsFromAPI(&client.HostWarmPool{CountPerRegion: 0}, prior))
 	require.Equal(t, types.Int64Value(30), warmSQLPodsFromAPI(nil, prior))
 	require.True(t, warmSQLPodsFromAPI(nil, nil).IsNull())
 	require.True(t, warmSQLPodsFromAPI(nil, &HostClusterConfig{WarmSqlPods: types.Int64Unknown()}).IsNull())
@@ -6924,13 +6924,13 @@ func TestIntegrationHostClusterCreateWarmSQLPods(t *testing.T) {
 			name:      "set",
 			extraHost: "warm_sql_pods = 30",
 			wantSent:  ptr(int32(30)),
-			pool:      &client.HostWarmPool{Configured: 30},
+			pool:      &client.HostWarmPool{CountPerRegion: 30},
 			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "30"),
 		},
 		{
 			name:      "zero",
 			extraHost: "warm_sql_pods = 0",
-			pool:      &client.HostWarmPool{Configured: 0},
+			pool:      &client.HostWarmPool{CountPerRegion: 0},
 			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
 		},
 		{
@@ -7064,7 +7064,7 @@ func newWarmPoolUpdateMock(
 					return nil, &http.Response{StatusCode: http.StatusForbidden}, m.warmErr
 				}
 				host := *m.cluster.Config.Host
-				host.WarmPool = &client.HostWarmPool{Configured: *spec.Host.WarmSqlPods}
+				host.WarmPool = &client.HostWarmPool{CountPerRegion: *spec.Host.WarmSqlPods}
 				m.cluster.Config.Host = &host
 				c := m.cluster
 				if m.lockAfterWarm > 0 {
@@ -7150,7 +7150,7 @@ func versionOnly(version string) func(client.UpdateClusterSpecification) error {
 // it changed.
 func TestIntegrationHostClusterUpdateWarmSQLPods(t *testing.T) {
 	clusterName := fmt.Sprintf("%s-host-warmupd-%s", tfTestPrefix, GenerateRandomString(3))
-	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{Configured: 30})
+	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
 	defer restore()
 
 	const name = "cockroach_cluster.test"
@@ -7255,7 +7255,7 @@ func TestIntegrationHostClusterLabelsOnlyNoWarmCall(t *testing.T) {
 // ready again and then succeeds.
 func TestIntegrationHostClusterWarmCallLocked(t *testing.T) {
 	clusterName := fmt.Sprintf("%s-host-locked-%s", tfTestPrefix, GenerateRandomString(3))
-	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{Configured: 30})
+	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
 	defer restore()
 	m.lockAfterWarm = 1
 
@@ -7283,7 +7283,7 @@ func TestIntegrationHostClusterWarmCallLocked(t *testing.T) {
 // through, and that re-applying converges.
 func TestIntegrationHostClusterWarmCall403(t *testing.T) {
 	clusterName := fmt.Sprintf("%s-host-403-%s", tfTestPrefix, GenerateRandomString(3))
-	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{Configured: 30})
+	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
 	defer restore()
 
 	config := warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 50", "")
@@ -7325,7 +7325,7 @@ func TestIntegrationHostClusterWarmCall403(t *testing.T) {
 // value stays in state and is never resent.
 func TestIntegrationHostClusterWarmPoolHiddenAfterSet(t *testing.T) {
 	clusterName := fmt.Sprintf("%s-host-hidden-%s", tfTestPrefix, GenerateRandomString(3))
-	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{Configured: 30})
+	m, restore := newWarmPoolUpdateMock(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
 	defer restore()
 
 	hide := func() {

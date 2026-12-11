@@ -2060,12 +2060,12 @@ func warmSQLPodsUpdate(plan, state *HostClusterConfig) (*int32, bool) {
 }
 
 // warmSQLPodsFromAPI returns the warm_sql_pods state value. The API leaves
-// warm_pool null when the organization's flag is off or the read failed, while
-// any value already set keeps applying, so a null pool keeps the prior value
-// rather than reporting a change Terraform would then try to send.
+// warm_pool null when the organization's flag is off, while any value already
+// set keeps applying, so a null pool keeps the prior value rather than
+// reporting a change Terraform would then try to send.
 func warmSQLPodsFromAPI(pool *client.HostWarmPool, prior *HostClusterConfig) types.Int64 {
 	if pool != nil {
-		return types.Int64Value(int64(pool.Configured))
+		return types.Int64Value(int64(pool.CountPerRegion))
 	}
 	if prior != nil && IsKnown(prior.WarmSqlPods) {
 		return prior.WarmSqlPods

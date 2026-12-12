@@ -118,20 +118,29 @@ with the Terraform acceptance testing framework. The difference is that the inte
 library, while the acceptance tests are live and create real resources. The integration test wrapper needs to set
 expected mock calls before calling that common method.
 
-Integration and unit tests are run on every commit, while acceptance tests are only automatically run during the release
-process. Unit tests are great, but rare since TF provider methods don't usually contain complex business logic.
+Integration and unit tests are run on every commit, along with the acceptance tests that have a recording (see
+[Recorded acceptance tests](#recorded-acceptance-tests)). A live acceptance run against the real API is only
+automatic during the release process. Unit tests are great, but rare since TF provider methods don't usually
+contain complex business logic.
 
-**It's generally a good idea to run acceptance tests affected by your change manually before submitting a PR.** If
-you're using GoLand, you can run them individually, setting `TF_ACC=1` and setting `COCKROACH_SERVER` and
-`COCKROACH_API_KEY` to appropriate values. Please ensure the service account associated with the provided
-`COCKROACH_API_KEY` has the necessary role/permissions (Org Admin, Billing Coordinator, Cluster Admin, Folder Admin) to
-run the tests.
+**Run the acceptance tests your change affects before submitting a PR.** Recorded tests replay on every
+commit, so a change that doesn't alter the provider's API traffic needs nothing extra from you. A replay only
+proves the provider still sends the requests its recording captured and still handles those responses, so it
+can't cover a change in what the provider asks the API for, or in how the API answers. Those need a live run.
+
+A change that alters the provider's requests shows up as a replay failure on a mismatched body. Fixing it
+means re-recording the affected tests, which is itself the live run, and the updated recording belongs in the
+PR. To run a single test, pass its name as a `-run` regex: `make testreplay RUN='^TestAccFoo$'` replays it and
+`make go-test-record RUN='^TestAccFoo$'` re-records it. Running one live instead, from the command line or an
+IDE, needs `COCKROACH_TEST_RECORDING=live`, `TF_ACC=1`, `COCKROACH_SERVER` and `COCKROACH_API_KEY`. Please
+ensure the service account associated with the provided `COCKROACH_API_KEY` has the necessary role/permissions
+(Org Admin, Billing Coordinator, Cluster Admin, Folder Admin) to run the tests.
 
 Getting the mock calls right for integration tests can be challenging. You may be surprised at how many read calls are
 issued at each stage. Some optional logging has been enabled which can help
-with this.  Enable it by setting the env var `TRACE_API_CALLS=1`. If you first
-run an acceptance test that performs the real operations, ie `TF_ACC=1
-TRACE_API_CALLS=1`, you can then use this record to determine the mock calls.
+with this.  Enable it by setting the env var `TRACE_API_CALLS=1`. Running the matching acceptance test with
+`TRACE_API_CALLS=1` prints the sequence of calls, which you can then turn into mock expectations. A replay prints the
+same sequence as a live run, so this needs no credentials once the test has a recording.
 
 example output:
 
@@ -191,7 +200,7 @@ not automatically exercised in CI. Its mocked counterpart runs in regular PR
 checks.
 
 ```shell
-TF_ACC=1 go test ./internal/provider -run '^TestAccMetricExportOTLPConfigResource$' -v -timeout 120m
+COCKROACH_TEST_RECORDING=live TF_ACC=1 go test ./internal/provider -run '^TestAccMetricExportOTLPConfigResource$' -v -timeout 120m
 ```
 
 The test exercises create, update, import, removing an optional destination
@@ -217,6 +226,77 @@ TF_ACC=1 COCKROACH_SA_IP_ALLOWLIST_ENABLED=1 go test ./internal/provider -run '^
 The entries go on the new service account, not the one `COCKROACH_API_KEY`
 belongs to, so the test cannot lock its own credentials out. It creates no
 clusters.
+
+### Recorded acceptance tests
+
+Acceptance tests that start with `accTestSetup(t)` instead of `t.Parallel()` can run from a recording of
+their API traffic, which takes seconds instead of the minutes or hours a live run spends waiting on clusters.
+Replaying is the default, so `make test` and a bare `go test ./...` run the recordings with no credentials and
+no `TF_ACC`. The `COCKROACH_TEST_RECORDING` env var selects another mode:
+
+- Unset or `replay`: the test is served from its recording and never calls the API. `make testreplay` runs only
+  the acceptance tests, and `RUN` narrows them with a `go test -run` regex.
+- `record`: the test runs live and sequentially, and if it passes, its traffic is saved to
+  `internal/provider/testdata/recordings/<TestName>.json`. Run it with
+  `make go-test-record RUN='^TestAccFoo$'`. It needs `COCKROACH_API_KEY` and creates real resources.
+- `live`: the test runs against the real API in parallel, with no recording. This is what `make testacc` sets,
+  so the release acceptance run still exercises the API.
+
+Every acceptance test has to call `accTestSetup(t)`. Two lists in `recorder_helpers_test.go` cover the ones
+that can't be replayed yet:
+
+- `pendingRecordings` holds converted tests that have no recording yet. A replay skips them and prints how
+  many it skipped. Recording one means deleting its line, and the list is meant to reach zero.
+- `unrecordedAccTests` holds tests blocked on something outside the repo, such as an AWS fixture or an
+  organization setting, each with its reason.
+
+A test in neither list that has no recording fails, so the suite can't quietly stop covering anything.
+
+Adding an acceptance test means recording it. Write the test with `accTestSetup(t)` as its first line, run it
+live once with `make go-test-record RUN='^TestAccFoo$'` against the environment you point `COCKROACH_SERVER`
+and `COCKROACH_API_KEY` at, and commit the recording with the test. Until the recording exists the test fails
+instead of skipping, so the two can't get separated. Editing a test's config changes the requests it sends,
+which makes replay fail on the mismatch; re-record it the same way and review the diff.
+
+Without an API key for a test organization, record through the **Record Acceptance Test** workflow instead.
+Dispatch it from your branch with a single test name and download the recording from the run's artifact. It
+supplies the keys for both production test organizations, and the test picks the one it needs, so there's
+nothing to choose. Recordings made this way are no different from local ones, so the artifact goes straight
+into `internal/provider/testdata/recordings/`.
+
+Replay matches each request by method, path and query. Reads (`GET`) are served in the order they were
+recorded, and the last response keeps being served once they run out. Mutations also have to match the
+recorded JSON body, but can arrive in any order. Identical consecutive responses are stored once with a
+`count`, and replay retries poll loops without sleeping. A recording stores the seed for
+`GenerateRandomString`, the time returned by `testNow()`, and the test regions, so a replay sends the same
+names and times as the recording. Use `testNow()` instead of `time.Now()` for any time that ends up in a
+config. Values of the `password`, `secret`, `api_key`, `azure_client_secret`, `azure_shared_key` and
+`external_id` fields are redacted, as is every value nested under `otlp_headers`. Any `TF_VAR_*` environment
+variable set when a test runs is also redacted if its value shows up in the recording. The `Authorization`
+header is never stored.
+
+**Read a new recording before you commit it.** This repository is public, and so are workflow run logs and
+artifacts, so a recording is published either way. Redaction matches those field names exactly, so a
+credential that the API returns under some other name is written out in full. Saving does refuse outright if
+the file contains the value of `COCKROACH_API_KEY`, `COCKROACH_API_JWT` or `COCKROACH_CONTINUUM_API_KEY`, but
+that catches only the keys you supplied, not anything the API generated. A test covering a resource with a new
+credential field needs that field added to `redactedFields` in `recorder_test.go`. Mark the matching provider
+schema attribute `Sensitive` as well, which is what keeps it out of the plan and state the test framework
+prints on failure.
+
+When a recording is saved, every UUID is replaced with a stable fake such as
+`00000000-0000-4000-8000-000000000001`, numbered by first appearance, and cloud account identifiers such as
+`account_id` and `gcp_auth_principal` become placeholders like `account-id-1`. Re-recording a test reuses the
+seed of its existing recording, so the test creates resources with the same names. Together these keep a
+re-recorded diff down to the lines that actually changed, and keep the test org's IDs out of the repo. Replay
+still matches because every ID the provider sends came from a response that was rewritten the same way. UUIDs
+starting with `00000000-0000-0000-0000-`, like `notFoundResourceId`, are left as they are, so tests can write
+them into configs. Any other real UUID written into a config won't match its fake, so a test that does that
+can't be recorded as-is.
+
+Re-record a test whenever replay reports a request the recording doesn't have, which usually means the
+provider now sends a different request. A recording can't catch changes in API behavior, so live runs are
+still needed before a release.
 
 ## Releasing
 

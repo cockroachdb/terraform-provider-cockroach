@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a record and replay mode for acceptance tests, so recorded tests run on
+  every pull request without calling the CockroachDB Cloud API. Replay is the
+  default for `make test`; `make testacc` still runs against the real API.
 - Added support for `enable_sending_queue` on `OTLP_HTTP` log export groups in
   `cockroach_log_export_config`. As with the other export types, only one group
   can enable the sending queue, and the organization must have the sending

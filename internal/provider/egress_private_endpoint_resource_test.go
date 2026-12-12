@@ -31,7 +31,7 @@ import (
 )
 
 func TestAccEgressPrivateEndpointResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-epe-%s", tfTestPrefix, GenerateRandomString(2))
 
 	cluster := client.Cluster{

@@ -34,7 +34,7 @@ import (
 // TestAccServiceAccountResource attempts to create, check, and destroy a
 // real service account. It will be skipped if TF_ACC isn't set.
 func TestAccServiceAccountResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	serviceAccountName := fmt.Sprintf("%s-sa-resource-%s", tfTestPrefix, GenerateRandomString(4))
 
 	testServiceAccountResource(t, serviceAccountName, false /* , false /* useMock */)

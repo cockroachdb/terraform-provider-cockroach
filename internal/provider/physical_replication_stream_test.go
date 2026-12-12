@@ -43,6 +43,7 @@ func (m clusterReqMatcher) String() string {
 // replication stream between two real clusters. It will be skipped if
 // TF_ACC isn't set.
 func TestAccPhysicalReplicationStreamResource(t *testing.T) {
+	accTestSetup(t)
 	primaryClusterName := fmt.Sprintf("primary-cluster-%s", GenerateRandomString(4))
 	standbyClusterName := fmt.Sprintf("standby-cluster-%s", GenerateRandomString(4))
 	testPhysicalReplicationStreamResource(t, primaryClusterName, standbyClusterName, false)
@@ -550,7 +551,7 @@ func testWaitForPhysicalReplicationStreamFailoverReady(resourceName string) reso
 		id := rs.Primary.Attributes["id"]
 
 		ctx := context.Background()
-		return retry.RetryContext(ctx, pcrFailoverReadyTimeout, func() *retry.RetryError {
+		return retryContext(ctx, pcrFailoverReadyTimeout, func() *retry.RetryError {
 			traceAPICall("GetPhysicalReplicationStream")
 			stream, _, err := p.service.GetPhysicalReplicationStream(ctx, id)
 			if err != nil {

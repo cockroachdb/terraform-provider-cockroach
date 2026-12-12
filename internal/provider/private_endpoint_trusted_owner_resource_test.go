@@ -31,6 +31,7 @@ import (
 )
 
 func TestAccDedicatedPrivateEndpointTrustedOwnerResource(t *testing.T) {
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-trstd-own-%s", tfTestPrefix, GenerateRandomString(2))
 	testPrivateEndpointTrustedOwnerResource(t, clusterName, false /* useMock */)
 }

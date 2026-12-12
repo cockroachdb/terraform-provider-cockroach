@@ -18,10 +18,10 @@ import (
 // TestAccBlackoutWindowResource attempts to create, check, and destroy a
 // real blackout window. It will be skipped if TF_ACC isn't set.
 func TestAccBlackoutWindowResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 
 	clusterName := fmt.Sprintf("%s-bwin-%s", tfTestPrefix, GenerateRandomString(4))
-	start := time.Now().AddDate(0, 0, 8).UTC()
+	start := testNow().AddDate(0, 0, 8).UTC()
 	end := start.Add(48 * time.Hour)
 	updatedStart := start.Add(6 * time.Hour)
 	updatedEnd := updatedStart.Add(36 * time.Hour)

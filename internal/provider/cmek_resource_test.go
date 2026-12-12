@@ -38,9 +38,7 @@ import (
 // TestAccCMEKResource attempts to create, check, and destroy
 // a real cluster and allowlist entry. It will be skipped if TF_ACC isn't set.
 func TestAccCMEKResource(t *testing.T) {
-	t.Skip("Skipping until we can either integrate the AWS provider " +
-		"or import a permanent test fixture.")
-	t.Parallel()
+	skipUnrecordedAccTest(t)
 	clusterName := fmt.Sprintf("%s-cmek-%s", tfTestPrefix, GenerateRandomString(4))
 	testCMEKResource(t, clusterName, false, false)
 }

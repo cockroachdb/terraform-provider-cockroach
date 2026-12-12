@@ -63,13 +63,10 @@ const (
 // COCKROACH_API_KEY must have the service account IP allowlist feature
 // enabled, so the test also needs COCKROACH_SA_IP_ALLOWLIST_ENABLED.
 func TestAccServiceAccountAllowlistEntryResource(t *testing.T) {
-	if os.Getenv("TF_ACC") == "" {
-		t.Skip("TF_ACC must be set to run live acceptance tests")
-	}
+	accTestSetup(t)
 	if os.Getenv("COCKROACH_SA_IP_ALLOWLIST_ENABLED") == "" {
 		t.Skip("COCKROACH_SA_IP_ALLOWLIST_ENABLED must be set for an organization with the service account IP allowlist feature")
 	}
-	t.Parallel()
 	serviceAccountName := fmt.Sprintf("%s-sa-allowlist-%s", tfTestPrefix, GenerateRandomString(4))
 	testServiceAccountAllowlistEntryResource(t, serviceAccountName, false /* useMock */)
 }
@@ -436,7 +433,9 @@ func TestServiceAccountAllowlistEntryRange(t *testing.T) {
 	}
 }
 
-func testServiceAccountAllowlistEntryResource(t *testing.T, serviceAccountName string, useMock bool) {
+func testServiceAccountAllowlistEntryResource(
+	t *testing.T, serviceAccountName string, useMock bool,
+) {
 	saID := ""
 	if useMock {
 		saID = saAllowlistMockSAID
@@ -682,7 +681,9 @@ func saAllowlistAPIError[T any](status int) (*T, *http.Response, error) {
 }
 
 // newSAAllowlistFakeAPI seeds saAllowlistMockSAID with initial.
-func newSAAllowlistFakeAPI(t *testing.T, initial ...client.ServiceAccountIPAllowlistEntry) *saAllowlistFakeAPI {
+func newSAAllowlistFakeAPI(
+	t *testing.T, initial ...client.ServiceAccountIPAllowlistEntry,
+) *saAllowlistFakeAPI {
 	if os.Getenv(CockroachAPIKey) == "" {
 		os.Setenv(CockroachAPIKey, "fake")
 	}

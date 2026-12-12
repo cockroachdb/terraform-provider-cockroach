@@ -33,7 +33,7 @@ import (
 // as data sources.
 // It will be skipped if TF_ACC isn't set.
 func TestAccFolderDataSource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	parentName := fmt.Sprintf("%s-parent-%s", tfTestPrefix, GenerateRandomString(4))
 	childName := fmt.Sprintf("%s-child-%s", tfTestPrefix, GenerateRandomString(4))
 

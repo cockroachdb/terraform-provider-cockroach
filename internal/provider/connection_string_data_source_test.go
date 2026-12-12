@@ -34,7 +34,7 @@ import (
 // TestAccConnectionStringDataSource attempts to retrieve a cluster's
 // connection string. It will be skipped if TF_ACC isn't set.
 func TestAccConnectionStringDataSource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-connect-%s", tfTestPrefix, GenerateRandomString(4))
 
 	testConnectionStringDataSource(t, clusterName, false)

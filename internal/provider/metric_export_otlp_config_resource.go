@@ -139,7 +139,7 @@ func (r *metricExportOTLPConfigResource) Create(
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	err = retry.RetryContext(ctx, clusterUpdateTimeout,
+	err = retryContext(ctx, clusterUpdateTimeout,
 		waitForOTLPMetricExportFunc(ctx, plan.ID.ValueString(), r.provider.service, apiObj, false))
 	loadOTLPMetricExportIntoTerraformState(apiObj, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
@@ -171,7 +171,7 @@ func (r *metricExportOTLPConfigResource) Update(
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	err = retry.RetryContext(ctx, clusterUpdateTimeout,
+	err = retryContext(ctx, clusterUpdateTimeout,
 		waitForOTLPMetricExportFunc(ctx, plan.ID.ValueString(), r.provider.service, apiObj, false))
 	loadOTLPMetricExportIntoTerraformState(apiObj, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
@@ -193,7 +193,7 @@ func (r *metricExportOTLPConfigResource) enable(
 	body := client.NewEnableOtlpMetricExportBody()
 	body.SetCloudwatch(*cloudwatch)
 	var apiObj *client.OtlpMetricExportInfo
-	err := retry.RetryContext(ctx, clusterUpdateTimeout,
+	err := retryContext(ctx, clusterUpdateTimeout,
 		retryOTLPMetricExportOperation(ctx, plan.ID.ValueString(), r.provider.service, func() (*http.Response, error) {
 			traceAPICall("EnableOtlpMetricExport")
 			var httpResp *http.Response
@@ -254,7 +254,7 @@ func (r *metricExportOTLPConfigResource) Delete(
 		return
 	}
 	alreadyGone := false
-	err := retry.RetryContext(ctx, clusterUpdateTimeout,
+	err := retryContext(ctx, clusterUpdateTimeout,
 		retryOTLPMetricExportOperation(ctx, state.ID.ValueString(), r.provider.service, func() (*http.Response, error) {
 			traceAPICall("DeleteOtlpMetricExport")
 			_, httpResp, err := r.provider.service.DeleteOtlpMetricExport(ctx, state.ID.ValueString())
@@ -265,7 +265,7 @@ func (r *metricExportOTLPConfigResource) Delete(
 			return httpResp, err
 		}))
 	if err == nil && !alreadyGone {
-		err = retry.RetryContext(ctx, clusterUpdateTimeout,
+		err = retryContext(ctx, clusterUpdateTimeout,
 			waitForOTLPMetricExportFunc(ctx, state.ID.ValueString(), r.provider.service, &client.OtlpMetricExportInfo{}, true))
 	}
 	if err != nil {
@@ -281,7 +281,9 @@ func (r *metricExportOTLPConfigResource) ImportState(
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-func loadOTLPMetricExportIntoTerraformState(apiObj *client.OtlpMetricExportInfo, state *ClusterOTLPMetricExportConfig) {
+func loadOTLPMetricExportIntoTerraformState(
+	apiObj *client.OtlpMetricExportInfo, state *ClusterOTLPMetricExportConfig,
+) {
 	state.ID = types.StringValue(apiObj.GetClusterId())
 	state.Status = types.StringValue(string(apiObj.GetStatus()))
 	state.UserMessage = types.StringValue(apiObj.GetUserMessage())
@@ -302,7 +304,10 @@ func loadOTLPMetricExportIntoTerraformState(apiObj *client.OtlpMetricExportInfo,
 }
 
 func retryOTLPMetricExportOperation(
-	ctx context.Context, clusterID string, service client.Service, operation func() (*http.Response, error),
+	ctx context.Context,
+	clusterID string,
+	service client.Service,
+	operation func() (*http.Response, error),
 ) retry.RetryFunc {
 	return func() *retry.RetryError {
 		httpResp, err := operation()
@@ -311,7 +316,7 @@ func retryOTLPMetricExportOperation(
 		}
 		message := formatAPIErrorMessage(err)
 		if (httpResp != nil && httpResp.StatusCode == http.StatusServiceUnavailable) || strings.Contains(message, "lock") {
-			if err := retry.RetryContext(ctx, clusterUpdateTimeout,
+			if err := retryContext(ctx, clusterUpdateTimeout,
 				waitForClusterReadyFunc(ctx, clusterID, service, &client.Cluster{})); err != nil {
 				return retry.NonRetryableError(fmt.Errorf("error checking cluster availability: %w", err))
 			}
@@ -322,7 +327,11 @@ func retryOTLPMetricExportOperation(
 }
 
 func waitForOTLPMetricExportFunc(
-	ctx context.Context, clusterID string, service client.Service, result *client.OtlpMetricExportInfo, deleting bool,
+	ctx context.Context,
+	clusterID string,
+	service client.Service,
+	result *client.OtlpMetricExportInfo,
+	deleting bool,
 ) retry.RetryFunc {
 	return func() *retry.RetryError {
 		traceAPICall("GetOtlpMetricExportInfo")

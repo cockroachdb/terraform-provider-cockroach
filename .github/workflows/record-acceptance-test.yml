@@ -1,0 +1,84 @@
+name: Record Acceptance Test
+# Records one acceptance test against the live API and uploads the resulting
+# golden file as an artifact. Dispatch this from the branch that has the test;
+# the recording is produced against that branch's code.
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'One acceptance test name, for example TestAccFolderResource'
+        required: true
+        type: string
+
+jobs:
+  record:
+    name: record ${{ inputs.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      # We don't pin the version of terraform to ensure the tests run against
+      # the latest CLI version.
+      - name: Install terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # A regex here would create clusters for every test it matched, so only a
+      # single literal test name is accepted.
+      - name: Validate test name
+        env:
+          TEST: ${{ inputs.test }}
+        run: |
+          if ! [[ "$TEST" =~ ^TestAcc[A-Za-z0-9_]+$ ]]; then
+            echo "::error title=Invalid test::'$TEST' must be a single acceptance test name, for example TestAccFolderResource"
+            exit 1
+          fi
+
+      - name: Record
+        env:
+          TEST: ${{ inputs.test }}
+          COCKROACH_API_KEY: ${{ secrets.COCKROACH_API_KEY }}
+          COCKROACH_CONTINUUM_API_KEY: ${{ secrets.COCKROACH_CONTINUUM_API_KEY }}
+          CLEANUP_TRACKING_FILE: ${{ runner.temp }}/created-clusters.txt
+        run: make go-test-record RUN="^${TEST}$"
+
+      - name: Upload recording
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recording-${{ inputs.test }}
+          path: internal/provider/testdata/recordings/${{ inputs.test }}.json
+          if-no-files-found: error
+
+      - name: Summarize
+        if: success()
+        env:
+          TEST: ${{ inputs.test }}
+        run: |
+          {
+            echo "### Recorded \`$TEST\`"
+            echo
+            echo "Download the \`recording-$TEST\` artifact, then on your branch:"
+            echo
+            echo '```'
+            echo "unzip -o recording-$TEST.zip -d internal/provider/testdata/recordings/"
+            echo "# delete \"$TEST\" from pendingRecordings in internal/provider/recorder_helpers_test.go"
+            echo "make testreplay RUN='^$TEST\$'"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Clusters are deleted by ID from this run's tracking file, so concurrent
+      # recordings don't interfere.
+      - name: Cleanup orphaned test clusters
+        if: always()
+        env:
+          COCKROACH_API_KEY: ${{ secrets.COCKROACH_API_KEY }}
+          CLEANUP_TRACKING_FILE: ${{ runner.temp }}/created-clusters.txt
+        run: bash scripts/cleanup-test-clusters.sh

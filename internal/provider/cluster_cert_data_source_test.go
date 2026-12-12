@@ -34,7 +34,7 @@ import (
 // TestAccClusterCertResource attempts to download a cluster's cert.
 // It will be skipped if TF_ACC isn't set.
 func TestAccClusterCertDataSource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-cert-%s", tfTestPrefix, GenerateRandomString(4))
 
 	testClusterCertDataSource(t, clusterName, false)

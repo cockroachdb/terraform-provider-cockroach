@@ -30,7 +30,7 @@ import (
 // TestAccOrganizationDataSource attempts to read organzation info for
 // the current API key. It will be skipped if TF_ACC isn't set.
 func TestAccOrganizationDataSource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 
 	testOrganizationDataSource(t, false)
 }

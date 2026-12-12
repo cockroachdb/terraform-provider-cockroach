@@ -34,7 +34,7 @@ import (
 // TestAccRoleGrantsResource attempts to create, check, and destroy a
 // real role grant for a user. It will be skipped if TF_ACC isn't set.
 func TestAccRoleGrantsResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 	// The Acceptance Test relies on the user having access to set an org level role.
 	// Please ensure that the service account used satisfies this condition.
 	testRoleResource(t, false /* useMock */)

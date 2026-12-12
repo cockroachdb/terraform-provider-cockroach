@@ -82,7 +82,7 @@ var (
 // In order to work, the `JwtIssuerEnabled` Feature Flag must be enabled and
 // the test org must have Org SSO enabled (no need for SAML/OIDC).
 func TestAccJWTIssuerResource(t *testing.T) {
-	t.Parallel()
+	accTestSetup(t)
 
 	issuerURL := fmt.Sprintf(testIssuerURL, GenerateRandomString(4))
 	testJWTIssuerResource(t, issuerURL, false)

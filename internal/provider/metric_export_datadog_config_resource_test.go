@@ -35,9 +35,7 @@ import (
 // TestAccMetricExportDatdogConfigResource attempts to create, check, and destroy
 // a real cluster. It will be skipped if TF_ACC isn't set.
 func TestAccMetricExportDatadogConfigResource(t *testing.T) {
-	t.Skip("Skipping until we can either integrate the AWS provider " +
-		"or import a permanent test fixture.")
-	t.Parallel()
+	skipUnrecordedAccTest(t)
 	clusterName := fmt.Sprintf("%s-datadog-%s", tfTestPrefix, GenerateRandomString(4))
 	testMetricExportDatadogConfigResource(t, clusterName, false)
 }

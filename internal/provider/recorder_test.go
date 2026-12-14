@@ -628,6 +628,17 @@ func decodeJSON(data []byte) (any, bool) {
 	return v, true
 }
 
+// redactedAPIKeySecret keeps the CCDB1_<id>_<suffix> shape the import ID
+// round-trip requires, reusing the non-secret sibling api_key.id.
+func redactedAPIKeySecret(parent map[string]any) string {
+	if apiKey, ok := parent["api_key"].(map[string]any); ok {
+		if id, ok := apiKey["id"].(string); ok && id != "" {
+			return id + "_REDACTED1234"
+		}
+	}
+	return redactedValue
+}
+
 func redact(v any) any {
 	switch v := v.(type) {
 	case map[string]any:
@@ -637,7 +648,11 @@ func redact(v any) any {
 				continue
 			}
 			if s, ok := child.(string); ok && s != "" && redactedFields[strings.ToLower(k)] {
-				v[k] = redactedValue
+				if strings.EqualFold(k, "secret") {
+					v[k] = redactedAPIKeySecret(v)
+				} else {
+					v[k] = redactedValue
+				}
 				continue
 			}
 			v[k] = redact(child)

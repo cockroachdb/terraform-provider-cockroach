@@ -1,0 +1,555 @@
+{
+  "version": 1,
+  "seed": 5065006722072847152,
+  "now": "2026-12-15T00:55:03Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters",
+      "request_body": {
+        "name": "tftest-cluster-to-restore-hioh",
+        "provider": "GCP",
+        "spec": {
+          "delete_protection": "DISABLED",
+          "plan": "STANDARD",
+          "serverless": {
+            "regions": [
+              "us-east1"
+            ],
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cluster-to-restore-hioh-23898",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        },
+        "created_at": "2026-12-15T00:55:03.896228Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": "gcp-auth-principal-1"
+        },
+        "labels": {},
+        "name": "tftest-cluster-to-restore-hioh",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "STANDARD",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cluster-to-restore-hioh-23898.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:55:04.341188Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cluster-to-restore-hioh-23898",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        },
+        "created_at": "2026-12-15T00:55:03.896228Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": "gcp-auth-principal-1"
+        },
+        "labels": {},
+        "name": "tftest-cluster-to-restore-hioh",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "STANDARD",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cluster-to-restore-hioh-23898.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:55:04.341188Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cluster-to-restore-hioh-23898",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        },
+        "created_at": "2026-12-15T00:55:03.896228Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": "gcp-auth-principal-1"
+        },
+        "labels": {},
+        "name": "tftest-cluster-to-restore-hioh",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "STANDARD",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cluster-to-restore-hioh-23898.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:55:06.453457Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 3
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups-config",
+      "request_body": {
+        "enabled": true,
+        "frequency_minutes": 5,
+        "retention_days": 30
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "enabled": true,
+        "frequency_minutes": 5,
+        "retention_days": 30
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backups": [],
+        "pagination": null
+      },
+      "count": 7
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backups": [
+          {
+            "as_of_time": "2026-12-15T00:55:10Z",
+            "id": "00000000-0000-4000-8000-000000000003"
+          }
+        ],
+        "pagination": null
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups-config",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "enabled": true,
+        "frequency_minutes": 5,
+        "retention_days": 30
+      },
+      "count": 4
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/restores",
+      "request_body": {
+        "source_cluster_id": "00000000-0000-4000-8000-000000000002",
+        "type": "CLUSTER"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backup_end_time": "2026-12-15T00:55:10Z",
+        "backup_id": "00000000-0000-4000-8000-000000000003",
+        "client_error_code": 0,
+        "client_error_message": "",
+        "completed_at": null,
+        "completion_percent": 0,
+        "crdb_job_id": "",
+        "created_at": "2026-12-15T00:56:13.366026Z",
+        "destination_cluster_name": "tftest-cluster-to-restore-hioh",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "objects": [],
+        "pause_reason": "",
+        "restore_opts": null,
+        "source_cluster_name": "tftest-cluster-to-restore-hioh",
+        "status": "PENDING",
+        "type": "CLUSTER"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/restores/00000000-0000-4000-8000-000000000004",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backup_end_time": "2026-12-15T00:55:10Z",
+        "backup_id": "00000000-0000-4000-8000-000000000003",
+        "client_error_code": 0,
+        "client_error_message": "",
+        "completed_at": null,
+        "completion_percent": 0,
+        "crdb_job_id": "",
+        "created_at": "2026-12-15T00:56:13.366026Z",
+        "destination_cluster_name": "tftest-cluster-to-restore-hioh",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "objects": [],
+        "pause_reason": "",
+        "restore_opts": {
+          "into_db": "",
+          "new_db_name": "",
+          "online_restore": false,
+          "schema_only": false,
+          "skip_localities_check": false,
+          "skip_missing_foreign_keys": false,
+          "skip_missing_sequences": false,
+          "skip_missing_views": false
+        },
+        "source_cluster_name": "tftest-cluster-to-restore-hioh",
+        "status": "PENDING",
+        "type": "CLUSTER"
+      },
+      "count": 8
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/restores/00000000-0000-4000-8000-000000000004",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backup_end_time": "2026-12-15T00:55:10Z",
+        "backup_id": "00000000-0000-4000-8000-000000000003",
+        "client_error_code": 0,
+        "client_error_message": "",
+        "completed_at": null,
+        "completion_percent": 0,
+        "crdb_job_id": "1236093545428451329",
+        "created_at": "2026-12-15T00:56:13.366026Z",
+        "destination_cluster_name": "tftest-cluster-to-restore-hioh",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "objects": [],
+        "pause_reason": "",
+        "restore_opts": {
+          "into_db": "",
+          "new_db_name": "",
+          "online_restore": false,
+          "schema_only": false,
+          "skip_localities_check": false,
+          "skip_missing_foreign_keys": false,
+          "skip_missing_sequences": false,
+          "skip_missing_views": false
+        },
+        "source_cluster_name": "tftest-cluster-to-restore-hioh",
+        "status": "PENDING",
+        "type": "CLUSTER"
+      },
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/restores/00000000-0000-4000-8000-000000000004",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backup_end_time": "2026-12-15T00:55:10Z",
+        "backup_id": "00000000-0000-4000-8000-000000000003",
+        "client_error_code": 0,
+        "client_error_message": "",
+        "completed_at": null,
+        "completion_percent": 1,
+        "crdb_job_id": "1236093545428451329",
+        "created_at": "2026-12-15T00:56:13.366026Z",
+        "destination_cluster_name": "tftest-cluster-to-restore-hioh",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "objects": [],
+        "pause_reason": "",
+        "restore_opts": {
+          "into_db": "",
+          "new_db_name": "",
+          "online_restore": false,
+          "schema_only": false,
+          "skip_localities_check": false,
+          "skip_missing_foreign_keys": false,
+          "skip_missing_sequences": false,
+          "skip_missing_views": false
+        },
+        "source_cluster_name": "tftest-cluster-to-restore-hioh",
+        "status": "SUCCESS",
+        "type": "CLUSTER"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/restores/00000000-0000-4000-8000-000000000004",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "backup_end_time": "2026-12-15T00:55:10Z",
+        "backup_id": "00000000-0000-4000-8000-000000000003",
+        "client_error_code": 0,
+        "client_error_message": "",
+        "completed_at": "2026-12-15T00:57:53.051448Z",
+        "completion_percent": 1,
+        "crdb_job_id": "1236093545428451329",
+        "created_at": "2026-12-15T00:56:13.366026Z",
+        "destination_cluster_name": "tftest-cluster-to-restore-hioh",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "objects": [],
+        "pause_reason": "",
+        "restore_opts": {
+          "into_db": "",
+          "new_db_name": "",
+          "online_restore": false,
+          "schema_only": false,
+          "skip_localities_check": false,
+          "skip_missing_foreign_keys": false,
+          "skip_missing_sequences": false,
+          "skip_missing_views": false
+        },
+        "source_cluster_name": "tftest-cluster-to-restore-hioh",
+        "status": "SUCCESS",
+        "type": "CLUSTER"
+      },
+      "count": 3
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cluster-to-restore-hioh-23898",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        },
+        "created_at": "2026-12-15T00:55:03.896228Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": "gcp-auth-principal-1"
+        },
+        "labels": {},
+        "name": "tftest-cluster-to-restore-hioh",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "STANDARD",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cluster-to-restore-hioh-23898.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:57:54.826818Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 2
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cluster-to-restore-hioh-23898",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        },
+        "created_at": "2026-12-15T00:55:03.896228Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": "2026-12-15T00:58:00.599892Z",
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": "gcp-auth-principal-1"
+        },
+        "labels": {},
+        "name": "tftest-cluster-to-restore-hioh",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "STANDARD",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cluster-to-restore-hioh-23898.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cluster-to-restore-hioh-23898.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "DELETED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:58:00.599979Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "seed": 14699890043669749837,
+  "now": "2026-12-14T23:28:30Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters",
+      "request_body": {
+        "name": "tftest-cert-hiju",
+        "provider": "GCP",
+        "spec": {
+          "delete_protection": "DISABLED",
+          "serverless": {
+            "regions": [
+              "us-east1"
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cert-hiju-23894",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": null
+          }
+        },
+        "created_at": "2026-12-14T23:28:31.250520Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-cert-hiju",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "BASIC",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cert-hiju-23894.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-14T23:28:31.584891Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cert-hiju-23894",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": null
+          }
+        },
+        "created_at": "2026-12-14T23:28:31.250520Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-cert-hiju",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "BASIC",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cert-hiju-23894.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-14T23:28:31.584891Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cert-hiju-23894",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": null
+          }
+        },
+        "created_at": "2026-12-14T23:28:31.250520Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-cert-hiju",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "BASIC",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cert-hiju-23894.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "CREATED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-14T23:28:33.544594Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 5
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups-config",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "enabled": true,
+        "frequency_minutes": 1440,
+        "retention_days": 30
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/clusters/00000000-0000-4000-8000-000000000002/cert",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "response_text": "-----BEGIN CERTIFICATE-----\nMIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\nTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh\ncmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4\nWhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu\nZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY\nMTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc\nh77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+\n0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U\nA5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW\nT8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH\nB5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC\nB5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv\nKBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn\nOlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn\njh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw\nqHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI\nrU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV\nHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq\nhkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL\nubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ\n3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK\nNFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5\nORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur\nTkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC\njNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc\noyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq\n4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA\nmRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d\nemyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIICGzCCAaGgAwIBAgIQQdKd0XLq7qeAwSxs6S+HUjAKBggqhkjOPQQDAzBPMQsw\nCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2gg\nR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMjAeFw0yMDA5MDQwMDAwMDBaFw00\nMDA5MTcxNjAwMDBaME8xCzAJBgNVBAYTAlVTMSkwJwYDVQQKEyBJbnRlcm5ldCBT\nZWN1cml0eSBSZXNlYXJjaCBHcm91cDEVMBMGA1UEAxMMSVNSRyBSb290IFgyMHYw\nEAYHKoZIzj0CAQYFK4EEACIDYgAEzZvVn4CDCuwJSvMWSj5cz3es3mcFDR0HttwW\n+1qLFNvicWDEukWVEYmO6gbf9yoWHKS5xcUy4APgHoIYOIvXRdgKam7mAHf7AlF9\nItgKbppbd9/w+kHsOdx1ymgHDB/qo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T\nAQH/BAUwAwEB/zAdBgNVHQ4EFgQUfEKWrt5LSDv6kviejM9ti6lyN5UwCgYIKoZI\nzj0EAwMDaAAwZQIwe3lORlCEwkSHRhtFcP9Ymd70/aTSVaYgLXTWNLxBo1BfASdW\ntL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1\n/q4AaOeMSQ+2b1tbFfLn\n-----END CERTIFICATE-----",
+      "count": 3
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.2.11",
+        "config": {
+          "serverless": {
+            "routing_id": "tftest-cert-hiju-23894",
+            "upgrade_type": "AUTOMATIC",
+            "usage_limits": null
+          }
+        },
+        "created_at": "2026-12-14T23:28:31.250520Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": "2026-12-14T23:28:38.510842Z",
+        "egress_private_endpoint_principal": "",
+        "egress_traffic_policy": "UNSPECIFIED",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-cert-hiju",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "BASIC",
+        "regions": [
+          {
+            "disk_iops": 0,
+            "internal_dns": "",
+            "machine_type": "",
+            "name": "us-east1",
+            "node_count": 0,
+            "num_virtual_cpus": 0,
+            "primary": true,
+            "private_endpoint_dns": "tftest-cert-hiju-23894.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": ""
+          }
+        ],
+        "sql_dns": "tftest-cert-hiju-23894.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "state": "DELETED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-14T23:28:38.510913Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "seed": 3301058118668215799,
+  "now": "2026-12-15T00:01:32Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters",
+      "request_body": {
+        "name": "tftest-runtime-scan-uaoy",
+        "provider": "GCP",
+        "spec": {
+          "dedicated": {
+            "cockroach_version": "v25.2",
+            "hardware": {
+              "machine_spec": {
+                "num_virtual_cpus": 4
+              },
+              "storage_gib": 35
+            },
+            "region_nodes": {
+              "us-east1": 3
+            },
+            "supports_cluster_virtualization": false
+          },
+          "delete_protection": "DISABLED"
+        }
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:01:33.715721Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:01:33.715721Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:01:36.865477Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 6
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:02:23.426906Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 69
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:15:19.477062Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:16:49.388825Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "CREATED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:17:13.213751Z",
+        "upgrade_status": "UPGRADE_AVAILABLE"
+      },
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/backups-config",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "enabled": true,
+        "frequency_minutes": 60,
+        "retention_days": 30
+      },
+      "count": 2
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/runtime-scanning",
+      "request_body": {
+        "type": "WIZ"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "type": "WIZ"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/runtime-scanning",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "type": "WIZ"
+      },
+      "count": 3
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/runtime-scanning",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "type": "NONE"
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.31",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-15T00:01:33.492019Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": "2026-12-15T00:17:27.311994Z",
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-runtime-scan-uaoy",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-runtime-scan-uaoy-377s.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-runtime-scan-uaoy-377s.cockroachlabs.cloud",
+        "state": "DELETED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-15T00:17:13.213751Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
+    }
+  ]
+}

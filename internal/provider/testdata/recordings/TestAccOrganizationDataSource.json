@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "seed": 7341338407423392494,
+  "now": "2026-12-14T21:50:41Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "GET",
+      "path": "/api/v1/organization",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "cockroach_cloud_service_principals": {
+          "aws": null,
+          "azure": null,
+          "gcp": null
+        },
+        "created_at": "2022-06-28T03:23:05.183044Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "label": "org-33jvg",
+        "name": "Cloud API Terraform Testing"
+      },
+      "count": 3
+    }
+  ]
+}

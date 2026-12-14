@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "seed": 3973552035055438976,
+  "now": "2026-12-14T21:54:49Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/service-accounts",
+      "request_body": {
+        "description": "A service account used for managing access to the test cluster",
+        "name": "Test cluster SA",
+        "roles": []
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:50.240664Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000001/ORGANIZATION//BILLING_COORDINATOR",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 5
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:50.240664Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:50.240664Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000001",
+      "status": 404,
+      "content_type": "application/json",
+      "response_body": {
+        "code": 5,
+        "details": [],
+        "message": "not found"
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000001/ORGANIZATION//BILLING_COORDINATOR",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/service-accounts",
+      "request_body": {
+        "description": "A service account used for managing access to the test cluster",
+        "name": "Test cluster SA",
+        "roles": []
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:55.876093Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000002/ORGANIZATION//BILLING_COORDINATOR",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:55.876093Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "BILLING_COORDINATOR",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          },
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/roles/00000000-0000-4000-8000-000000000002/ORGANIZATION//BILLING_COORDINATOR",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "group_roles": [],
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T21:54:55.876093Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "A service account used for managing access to the test cluster",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Test cluster SA",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    }
+  ]
+}

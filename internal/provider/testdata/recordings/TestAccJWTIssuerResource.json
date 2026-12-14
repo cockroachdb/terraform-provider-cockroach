@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "seed": 5992524131329675034,
+  "now": "2026-12-14T21:50:15Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/jwt-issuers",
+      "request_body": {
+        "audience": "audience",
+        "claim": "sub",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          },
+          {
+            "cc_identity": "cc_id2",
+            "token_identity": "token_id2"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{}"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "audience": "audience",
+        "claim": "sub",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          },
+          {
+            "cc_identity": "cc_id2",
+            "token_identity": "token_id2"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{}"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jwt-issuers/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "audience": "audience",
+        "claim": "sub",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          },
+          {
+            "cc_identity": "cc_id2",
+            "token_identity": "token_id2"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{}"
+      },
+      "count": 3
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/jwt-issuers/00000000-0000-4000-8000-000000000001",
+      "request_body": {
+        "audience": "audience_updated",
+        "claim": "email",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{updated: 1}"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "audience": "audience_updated",
+        "claim": "email",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{updated: 1}"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jwt-issuers/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "audience": "audience_updated",
+        "claim": "email",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{updated: 1}"
+      },
+      "count": 3
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/jwt-issuers/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "audience": "audience_updated",
+        "claim": "email",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "identity_map": [
+          {
+            "cc_identity": "cc_id1",
+            "token_identity": "token_id1"
+          }
+        ],
+        "issuer_url": "https://issuer-hjfi.com",
+        "jwks": "{updated: 1}"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jwt-issuers/00000000-0000-4000-8000-000000000001",
+      "status": 404,
+      "content_type": "application/json",
+      "response_body": {
+        "code": 5,
+        "details": [],
+        "message": "no JWT issuer found"
+      },
+      "count": 1
+    }
+  ]
+}

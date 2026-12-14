@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "seed": 6210845449251882546,
+  "now": "2026-12-14T20:19:59Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/service-accounts",
+      "request_body": {
+        "description": "",
+        "name": "tftest-sa-resource-hnei",
+        "roles": []
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:00.601704Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "tftest-sa-resource-hnei",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "request_body": {
+        "name": "tftest-api-key-res-vjht",
+        "service_account_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "api_key": {
+          "created_at": "2026-12-14T20:20:01.897467Z",
+          "id": "CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+          "name": "tftest-api-key-res-vjht",
+          "service_account_id": "00000000-0000-4000-8000-000000000001"
+        },
+        "secret": "CCDB1_oMmDNfbb8Cby9X8tScfrU8_REDACTED1234"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/api-keys/CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:01.897467Z",
+        "id": "CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+        "name": "tftest-api-key-res-vjht",
+        "service_account_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "count": 3
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:00.601704Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "tftest-sa-resource-hnei",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 3
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/api-keys/CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+      "request_body": {
+        "name": "tftest-api-key-res-vjht-updated"
+      },
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:01.897467Z",
+        "id": "CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+        "name": "tftest-api-key-res-vjht-updated",
+        "service_account_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/api-keys/CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:01.897467Z",
+        "id": "CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+        "name": "tftest-api-key-res-vjht-updated",
+        "service_account_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "count": 3
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/api-keys/CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:01.897467Z",
+        "id": "CCDB1_oMmDNfbb8Cby9X8tScfrU8",
+        "name": "tftest-api-key-res-vjht-updated",
+        "service_account_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/service-accounts/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "created_at": "2026-12-14T20:20:00.601704Z",
+        "creator_name": "Fitzner Service Account",
+        "description": "",
+        "group_roles": [],
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "tftest-sa-resource-hnei",
+        "roles": [
+          {
+            "name": "ORG_MEMBER",
+            "resource": {
+              "id": "",
+              "type": "ORGANIZATION"
+            }
+          }
+        ]
+      },
+      "count": 1
+    }
+  ]
+}

@@ -75,10 +75,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Clusters are deleted by ID from this run's tracking file, so concurrent
-      # recordings don't interfere.
+      # recordings don't interfere. Continuum tests create their clusters in a
+      # different organization, so the cleanup needs that key too.
       - name: Cleanup orphaned test clusters
         if: always()
         env:
           COCKROACH_API_KEY: ${{ secrets.COCKROACH_API_KEY }}
+          COCKROACH_CONTINUUM_API_KEY: ${{ secrets.COCKROACH_CONTINUUM_API_KEY }}
           CLEANUP_TRACKING_FILE: ${{ runner.temp }}/created-clusters.txt
         run: bash scripts/cleanup-test-clusters.sh

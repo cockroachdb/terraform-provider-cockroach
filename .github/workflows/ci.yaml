@@ -54,6 +54,9 @@ jobs:
       - name: Tests
         run: make test
 
+      - name: Script tests
+        run: make test-scripts
+
   # pre job to build terraform-provider on every pull request
   pre-build:
     name: build-terraform-provider

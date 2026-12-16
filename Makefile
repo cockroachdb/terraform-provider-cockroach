@@ -69,3 +69,8 @@ testreplay:
 
 cleanup-test-clusters:
 	bash scripts/cleanup-test-clusters.sh
+
+# Run the shell tests under scripts/. These use a stub curl and make no API
+# calls.
+test-scripts:
+	bash scripts/cleanup-test-clusters_test.sh

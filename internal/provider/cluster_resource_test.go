@@ -6289,10 +6289,10 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 
 // TestAccHostClusterResource creates a host cluster against the real API, scales
 // it, and verifies that import and the data source round-trip the host block.
-// The host block is Continuum-only, so this runs in the Continuum organization
-// and is skipped unless COCKROACH_CONTINUUM_API_KEY is set.
+// The host block is Continuum-only, so recording this needs
+// COCKROACH_CONTINUUM_API_KEY for the Continuum organization.
 func TestAccHostClusterResource(t *testing.T) {
-	unrecordedAccTestSetup(t)
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-host-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := func(storage, nodes int) string {
@@ -7518,11 +7518,11 @@ data "cockroach_cluster" "test" {
 
 // TestAccStandardEditionClusterResource creates, reads, updates, imports, and
 // destroys a real STANDARD edition (serverless) cluster in a Cockroach Continuum
-// organization. It is skipped unless TF_ACC and COCKROACH_CONTINUUM_API_KEY are
-// set. This is the Continuum edition counterpart to
-// TestAccServerlessClusterResource, which only exercises the legacy plan flow.
+// organization. Recording it needs COCKROACH_CONTINUUM_API_KEY. This is the
+// Continuum edition counterpart to TestAccServerlessClusterResource, which only
+// exercises the legacy plan flow.
 func TestAccStandardEditionClusterResource(t *testing.T) {
-	unrecordedAccTestSetup(t)
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-std-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -7571,11 +7571,11 @@ func TestAccStandardEditionClusterResource(t *testing.T) {
 
 // TestAccMissionCriticalEditionClusterResource creates, reads, updates, imports,
 // and destroys a real MISSION_CRITICAL edition (dedicated) cluster in a Cockroach
-// Continuum organization. It is skipped unless TF_ACC and
-// COCKROACH_CONTINUUM_API_KEY are set. This is the Continuum edition counterpart
-// to TestAccDedicatedClusterResource, which only exercises the legacy plan flow.
+// Continuum organization. Recording it needs COCKROACH_CONTINUUM_API_KEY. This is
+// the Continuum edition counterpart to TestAccDedicatedClusterResource, which
+// only exercises the legacy plan flow.
 func TestAccMissionCriticalEditionClusterResource(t *testing.T) {
-	unrecordedAccTestSetup(t)
+	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-mc-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,

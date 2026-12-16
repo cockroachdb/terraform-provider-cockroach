@@ -27,8 +27,10 @@ done
 TRACKING_FILE="${CLEANUP_TRACKING_FILE:-}"
 API_URL="${COCKROACH_SERVER:-https://cockroachlabs.cloud}"
 DRY_RUN="${DRY_RUN:-0}"
-MAX_RETRIES=3
-RETRY_DELAY=5
+# Read from the environment so the shell test can exercise the retry path
+# without sleeping.
+MAX_RETRIES="${MAX_RETRIES:-3}"
+RETRY_DELAY="${RETRY_DELAY:-5}"
 
 if [[ -z "${COCKROACH_API_KEY:-}" ]]; then
   log_error "COCKROACH_API_KEY is not set" "Configuration"
@@ -36,7 +38,17 @@ if [[ -z "${COCKROACH_API_KEY:-}" ]]; then
   exit 1
 fi
 
-auth_header="Authorization: Bearer ${COCKROACH_API_KEY}"
+# Continuum acceptance tests create clusters in a separate organization, so a
+# tracking file can mix IDs that only one of the two keys can see. The API
+# doesn't say which org a cluster is in, and fetching one needs a key that can
+# already see it, so each key is tried in turn. The alternative is recording
+# the org when the tracking file is written, which changes a format the tests
+# and this script share.
+auth_headers=("Authorization: Bearer ${COCKROACH_API_KEY}")
+if [[ -n "${COCKROACH_CONTINUUM_API_KEY:-}" ]]; then
+  auth_headers+=("Authorization: Bearer ${COCKROACH_CONTINUUM_API_KEY}")
+fi
+
 response_file=$(mktemp)
 
 cleanup_temp_files() {
@@ -55,20 +67,21 @@ echo "Dry run: ${DRY_RUN}"
 echo ""
 
 # delete_cluster deletes a single cluster by ID with retries.
-# Arguments: $1=id $2=name
+# Arguments: $1=id $2=name $3=index into auth_headers
 # Returns: 0 on success, 1 on failure.
 delete_cluster() {
   local id="$1"
   local name="$2"
+  local auth_header="${auth_headers[$3]}"
 
   for attempt in $(seq 1 "$MAX_RETRIES"); do
     echo "Deleting ${name} (${id}) [attempt ${attempt}/${MAX_RETRIES}]..."
 
     local http_code
-    http_code=$(curl -s -o "$response_file" -w "%{http_code}" \
-      -X DELETE \
-      -H "$auth_header" \
-      -H "Content-Type: application/json" \
+    http_code=$(curl --silent --output "$response_file" --write-out "%{http_code}" \
+      --request DELETE \
+      --header "$auth_header" \
+      --header "Content-Type: application/json" \
       "${API_URL}/api/v1/clusters/${id}")
 
     if [[ "$http_code" == "200" || "$http_code" == "404" ]]; then
@@ -76,7 +89,7 @@ delete_cluster() {
       return 0
     else
       log_error "Failed to delete ${name} (${id}): HTTP ${http_code}" "Cluster Deletion"
-      cat "$response_file" 2>/dev/null || true
+      cat "$response_file"
       echo ""
       if [[ "$attempt" -lt "$MAX_RETRIES" ]]; then
         echo "  Retrying in ${RETRY_DELAY}s..."
@@ -89,12 +102,28 @@ delete_cluster() {
   return 1
 }
 
-# fetch_cluster fetches a single cluster by ID.
-# Arguments: $1=id
-# Outputs the cluster JSON to stdout. Returns non-zero on failure.
+# fetch_cluster fetches a single cluster by ID, trying each key until one can
+# see it. Results come back in the globals fetch_cluster_json and
+# fetch_auth_index so the delete reuses the key that worked; a command
+# substitution would run the loop in a subshell and drop the index.
 fetch_cluster() {
   local id="$1"
-  curl -sf -H "$auth_header" "${API_URL}/api/v1/clusters/${id}"
+  local i
+  fetch_cluster_json=""
+  fetch_auth_index=0
+  for i in "${!auth_headers[@]}"; do
+    # No --show-error: a key that can't see the cluster is the expected case
+    # when more than one key is configured, and the loop reports the failure
+    # once every key has been tried.
+    if fetch_cluster_json=$(curl --silent --fail \
+      --header "${auth_headers[$i]}" \
+      "${API_URL}/api/v1/clusters/${id}"); then
+      fetch_auth_index="$i"
+      return 0
+    fi
+  done
+  fetch_cluster_json=""
+  return 1
 }
 
 # Exit early if no tracking file is configured or present.
@@ -135,12 +164,12 @@ clusters_to_delete=()
 summary_rows=()
 
 for id in "${target_ids[@]}"; do
-  cluster_json=$(fetch_cluster "$id" 2>/dev/null || echo "")
-  if [[ -z "$cluster_json" ]]; then
+  if ! fetch_cluster "$id"; then
     log_warning "Could not fetch cluster ${id} (may already be deleted)" "Cluster Not Found"
     summary_rows+=("| (unknown) | \`${id}\` | — | — | Skipped (not found) |")
     continue
   fi
+  cluster_json="$fetch_cluster_json"
 
   name=$(echo "$cluster_json" | jq -r '.name')
   state=$(echo "$cluster_json" | jq -r '.state')
@@ -154,7 +183,7 @@ for id in "${target_ids[@]}"; do
     continue
   fi
 
-  clusters_to_delete+=("${id}|${name}|${state}|${created}")
+  clusters_to_delete+=("${id}|${name}|${state}|${created}|${fetch_auth_index}")
 done
 log_endgroup
 
@@ -179,14 +208,9 @@ success_count=0
 fail_count=0
 
 for entry in "${clusters_to_delete[@]}"; do
-  id="${entry%%|*}"
-  rest="${entry#*|}"
-  name="${rest%%|*}"
-  rest="${rest#*|}"
-  state="${rest%%|*}"
-  created="${rest#*|}"
+  IFS='|' read -r id name state created auth_index <<< "$entry"
 
-  if delete_cluster "$id" "$name"; then
+  if delete_cluster "$id" "$name" "$auth_index"; then
     success_count=$((success_count + 1))
     summary_rows+=("| \`${name}\` | \`${id}\` | ${state} | ${created} | Deleted |")
   else

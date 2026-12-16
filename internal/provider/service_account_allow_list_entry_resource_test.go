@@ -63,7 +63,7 @@ const (
 // COCKROACH_API_KEY must have the service account IP allowlist feature
 // enabled, so the test also needs COCKROACH_SA_IP_ALLOWLIST_ENABLED.
 func TestAccServiceAccountAllowlistEntryResource(t *testing.T) {
-	accTestSetup(t)
+	unrecordedAccTestSetup(t)
 	if os.Getenv("COCKROACH_SA_IP_ALLOWLIST_ENABLED") == "" {
 		t.Skip("COCKROACH_SA_IP_ALLOWLIST_ENABLED must be set for an organization with the service account IP allowlist feature")
 	}

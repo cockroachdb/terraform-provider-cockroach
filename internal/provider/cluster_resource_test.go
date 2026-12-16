@@ -2558,11 +2558,8 @@ data "cockroach_cluster" "test" {
 
 // skipUnlessHeterogeneousEnabled skips heterogeneous machine type acceptance tests
 // unless COCKROACH_HETEROGENEOUS_ENABLED is set, since the feature is limited-access
-// and only usable in a flag-enabled organization. A replay needs no flag.
+// and only usable in a flag-enabled organization.
 func skipUnlessHeterogeneousEnabled(t *testing.T) {
-	if replaying() {
-		return
-	}
 	if os.Getenv(CockroachHeterogeneousEnabled) == "" {
 		t.Skip("COCKROACH_HETEROGENEOUS_ENABLED is not set; skipping heterogeneous machine type acceptance test")
 	}
@@ -2572,8 +2569,10 @@ func skipUnlessHeterogeneousEnabled(t *testing.T) {
 // (per-region num_virtual_cpus) against the real API and verifies the values
 // round-trip with no drift on re-plan.
 func TestAccDedicatedClusterHeterogeneous(t *testing.T) {
+	// Runs before the gate below so a replay skips with a catalogued reason
+	// rather than looking like an unset flag.
+	unrecordedAccTestSetup(t)
 	skipUnlessHeterogeneousEnabled(t)
-	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-hetero-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := fmt.Sprintf(`
@@ -2622,8 +2621,8 @@ data "cockroach_cluster" "test" {
 // real resize path where the cluster-wide num_virtual_cpus/machine_type aggregates
 // shift.
 func TestAccDedicatedClusterHomogeneousToHeterogeneous(t *testing.T) {
+	unrecordedAccTestSetup(t)
 	skipUnlessHeterogeneousEnabled(t)
-	accTestSetup(t)
 	clusterName := fmt.Sprintf("%s-homo2het-%s", tfTestPrefix, GenerateRandomString(3))
 
 	homogeneousCfg := fmt.Sprintf(`
@@ -5503,7 +5502,7 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 // The host block is Continuum-only, so this runs in the Continuum organization
 // and is skipped unless COCKROACH_CONTINUUM_API_KEY is set.
 func TestAccHostClusterResource(t *testing.T) {
-	accTestSetup(t)
+	unrecordedAccTestSetup(t)
 	clusterName := fmt.Sprintf("%s-host-%s", tfTestPrefix, GenerateRandomString(3))
 
 	cfg := func(storage, nodes int) string {
@@ -6614,7 +6613,7 @@ data "cockroach_cluster" "test" {
 // set. This is the Continuum edition counterpart to
 // TestAccServerlessClusterResource, which only exercises the legacy plan flow.
 func TestAccStandardEditionClusterResource(t *testing.T) {
-	accTestSetup(t)
+	unrecordedAccTestSetup(t)
 	clusterName := fmt.Sprintf("%s-std-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,
@@ -6667,7 +6666,7 @@ func TestAccStandardEditionClusterResource(t *testing.T) {
 // COCKROACH_CONTINUUM_API_KEY are set. This is the Continuum edition counterpart
 // to TestAccDedicatedClusterResource, which only exercises the legacy plan flow.
 func TestAccMissionCriticalEditionClusterResource(t *testing.T) {
-	accTestSetup(t)
+	unrecordedAccTestSetup(t)
 	clusterName := fmt.Sprintf("%s-mc-edition-%s", tfTestPrefix, GenerateRandomString(2))
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               false,

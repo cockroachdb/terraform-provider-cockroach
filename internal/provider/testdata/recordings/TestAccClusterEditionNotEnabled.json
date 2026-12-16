@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "seed": 11521475674810589395,
+  "now": "2026-12-15T19:23:35Z",
+  "vars": {
+    "testRegion": "us-east1",
+    "testSecondRegion": "us-east4",
+    "testThirdRegion": "us-west1"
+  },
+  "interactions": [
+    {
+      "method": "POST",
+      "path": "/api/v1/clusters",
+      "request_body": {
+        "name": "tftest-edition-noncont-mt",
+        "provider": "GCP",
+        "spec": {
+          "delete_protection": "DISABLED",
+          "edition": "STANDARD",
+          "serverless": {
+            "regions": [
+              "us-east1"
+            ],
+            "usage_limits": {
+              "provisioned_virtual_cpus": "2"
+            }
+          }
+        }
+      },
+      "status": 403,
+      "content_type": "application/json",
+      "response_body": {
+        "code": 7,
+        "details": [],
+        "message": "the requested edition is not enabled for this organization"
+      },
+      "count": 1
+    }
+  ]
+}

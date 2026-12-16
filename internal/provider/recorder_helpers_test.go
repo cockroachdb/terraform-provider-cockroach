@@ -229,27 +229,7 @@ func accTestSetup(t *testing.T) {
 // yet, so a replay skips them rather than failing. Recording one means deleting
 // its line, and the list is meant to reach zero. A converted test that is
 // neither recorded nor listed fails, so the suite can't quietly shrink.
-var pendingRecordings = map[string]struct{}{
-	"TestAccClusterEditionNotEnabled":                   {},
-	"TestAccClusterWithBackupConfig":                    {},
-	"TestAccClusterWithLabels":                          {},
-	"TestAccClusterWithParentID":                        {},
-	"TestAccClusterWithTimeouts":                        {},
-	"TestAccDedicatedAWSClusterS3VpcEndpointId":         {},
-	"TestAccDedicatedClusterHeterogeneous":              {},
-	"TestAccDedicatedClusterHomogeneousToHeterogeneous": {},
-	"TestAccDedicatedPrivateEndpointServicesResource":   {},
-	"TestAccEgressPrivateEndpointResource":              {},
-	"TestAccHostClusterResource":                        {},
-	"TestAccMissionCriticalEditionClusterResource":      {},
-	"TestAccMultiRegionServerlessClusterResource":       {},
-	"TestAccPhysicalReplicationStreamResource":          {},
-	"TestAccServerlessPrivateEndpointServicesResource":  {},
-	"TestAccServerlessUpgradeType":                      {},
-	"TestAccServerlessWithEmptyIpAllowlist":             {},
-	"TestAccServiceAccountAllowlistEntryResource":       {},
-	"TestAccStandardEditionClusterResource":             {},
-}
+var pendingRecordings = map[string]struct{}{}
 
 // pendingSkips counts the tests a run skipped for lack of a recording, so the
 // number shows up once instead of only as scattered skip lines.
@@ -276,6 +256,15 @@ var unrecordedAccTests = map[string]string{
 	// the customer log pipeline enabled, which staging doesn't give new
 	// clusters, and this test creates its own cluster.
 	"TestAccOTLPLogExportConfigResource": "needs TF_VAR_otlp_endpoint, plus OTLP log export enabled for the org and the cluster",
+
+	"TestAccDedicatedClusterHeterogeneous":              "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
+	"TestAccDedicatedClusterHomogeneousToHeterogeneous": "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
+	"TestAccServiceAccountAllowlistEntryResource":       "needs COCKROACH_SA_IP_ALLOWLIST_ENABLED and an org with the service account IP allowlist feature",
+	// These three are recordable today against the Continuum test org, unlike
+	// the entries above, which wait on a fixture that doesn't exist yet.
+	"TestAccHostClusterResource":                   "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
+	"TestAccMissionCriticalEditionClusterResource": "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
+	"TestAccStandardEditionClusterResource":        "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
 }
 
 // skipUnrecordedAccTest skips a test that unrecordedAccTests says can't run
@@ -287,6 +276,18 @@ func skipUnrecordedAccTest(t *testing.T) {
 		t.Fatalf("%s skips as unrecorded but isn't listed in unrecordedAccTests", t.Name())
 	}
 	t.Skipf("%s has no recording: %s", t.Name(), reason)
+}
+
+// unrecordedAccTestSetup guards a test in unrecordedAccTests that can still run
+// live: record and replay skip it, live mode marks it parallel the way
+// accTestSetup would. requireRecorderActive can't mark it parallel itself,
+// because the prechecks call it again and t.Parallel panics on a second call.
+func unrecordedAccTestSetup(t *testing.T) {
+	t.Helper()
+	requireRecorderActive(t)
+	if recordingMode() == recordingModeLive {
+		t.Parallel()
+	}
 }
 
 // requireRecorderActive fails an acceptance test that didn't call
@@ -316,10 +317,12 @@ func requireRecorderActive(t *testing.T) {
 // calls none of these runs unrecorded: in replay mode resource.Test skips it
 // for lack of TF_ACC before PreCheck (and so before requireRecorderActive)
 // ever runs, so forgetting one of these doesn't fail, it just skips quietly.
+// requireRecorderActive isn't a guard a test may call directly: it doesn't mark
+// the test parallel, so a live run would serialize it. Use unrecordedAccTestSetup.
 var accTestGuardCalls = map[string]bool{
-	"accTestSetup":          true,
-	"skipUnrecordedAccTest": true,
-	"requireRecorderActive": true,
+	"accTestSetup":           true,
+	"skipUnrecordedAccTest":  true,
+	"unrecordedAccTestSetup": true,
 }
 
 // TestEveryAccTestCallsSetup statically checks that every TestAcc* function
@@ -362,7 +365,7 @@ func TestEveryAccTestCallsSetup(t *testing.T) {
 				}
 			}
 			if !called {
-				t.Errorf("%s at %s:%d must call accTestSetup(t), skipUnrecordedAccTest(t) or requireRecorderActive(t) "+
+				t.Errorf("%s at %s:%d must call accTestSetup(t), skipUnrecordedAccTest(t) or unrecordedAccTestSetup(t) "+
 					"as a top-level statement", fn.Name.Name, path, fset.Position(fn.Pos()).Line)
 			}
 		}

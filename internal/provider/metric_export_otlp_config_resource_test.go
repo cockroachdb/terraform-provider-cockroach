@@ -93,7 +93,7 @@ func TestIntegrationMetricExportOTLPConfigResource(t *testing.T) {
 func TestAccMetricExportOTLPConfigResource(t *testing.T) {
 	// Runs before the gates below so a replay skips with a catalogued reason
 	// rather than looking like an unset TF_ACC.
-	requireRecorderActive(t)
+	unrecordedAccTestSetup(t)
 	if os.Getenv("TF_ACC") == "" {
 		t.Skip("TF_ACC must be set to run live acceptance tests")
 	}
@@ -122,7 +122,9 @@ resource "cockroach_cluster" "test" {
 }
 
 func testMetricExportOTLPConfigResource(
-	t *testing.T, useMock bool, clusterConfig, clusterIDExpression, roleArn, targetRegion, initialExternalID, updatedExternalID string,
+	t *testing.T,
+	useMock bool,
+	clusterConfig, clusterIDExpression, roleArn, targetRegion, initialExternalID, updatedExternalID string,
 ) {
 	t.Helper()
 	const name = "cockroach_metric_export_otlp_config.test"

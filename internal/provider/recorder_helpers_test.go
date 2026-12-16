@@ -262,11 +262,6 @@ var unrecordedAccTests = map[string]string{
 	"TestAccDedicatedClusterHeterogeneous":              "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
 	"TestAccDedicatedClusterHomogeneousToHeterogeneous": "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
 	"TestAccServiceAccountAllowlistEntryResource":       "needs COCKROACH_SA_IP_ALLOWLIST_ENABLED and an org with the service account IP allowlist feature",
-	// These three are recordable today against the Continuum test org, unlike
-	// the entries above, which wait on a fixture that doesn't exist yet.
-	"TestAccHostClusterResource":                   "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
-	"TestAccMissionCriticalEditionClusterResource": "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
-	"TestAccStandardEditionClusterResource":        "not recorded yet; needs COCKROACH_CONTINUUM_API_KEY for the Continuum test org",
 }
 
 // skipUnrecordedAccTest skips a test that unrecordedAccTests says can't run

@@ -313,9 +313,24 @@ starting with `00000000-0000-0000-0000-`, like `notFoundResourceId`, are left as
 them into configs. Any other real UUID written into a config won't match its fake, so a test that does that
 can't be recorded as-is.
 
+Re-recording also keeps the hostnames, timestamps and `cockroach_version` values the previous recording had,
+rather than writing the ones this run happened to get. The server picks these fresh every time, so without
+this a re-record rewrites hundreds of lines that mean the same thing as before, and the one line that changed
+for a real reason is lost in them. A value is only reused when both recordings agree on what it refers to: a
+hostname needs the same labels apart from the suffix the server appends, a version needs the same series, and
+a field's timestamps need the same count. Anything else is written fresh, and the test logs why. Values the
+provider sends are never touched, since replay matches requests on them.
+
 Re-record a test whenever replay reports a request the recording doesn't have, which usually means the
 provider now sends a different request. A recording can't catch changes in API behavior, so live runs are
 still needed before a release.
+
+Separately, re-record the whole suite about once a year with `make go-test-record-fresh`, which writes those
+values fresh instead of reusing them. Replay keeps passing without it, so nothing forces the issue, but each
+recording drifts from what the API now returns: server versions, response fields the provider ignores,
+generated DNS names. A yearly sweep bounds how stale the suite is and keeps that drift out of the diffs for
+unrelated changes, where
+it hides the real edit.
 
 ## Releasing
 

@@ -61,6 +61,13 @@ go-test-record:
 	@test -n '$(value RUN)' || (echo "usage: make go-test-record RUN='^TestAccFoo$$'" && exit 1)
 	COCKROACH_TEST_RECORDING=record TF_ACC=1 go test ./internal/provider -v -run '$(value RUN)' $(TESTARGS) -timeout 180m
 
+# Same as go-test-record, but writes the hostnames, timestamps and versions the
+# server returned instead of keeping the ones already in the recording. Use it
+# for the yearly refresh described in DEVELOPMENT.md.
+go-test-record-fresh:
+	@test -n '$(value RUN)' || (echo "usage: make go-test-record-fresh RUN='^TestAccFoo$$'" && exit 1)
+	COCKROACH_TEST_RECORDING_FRESH=1 $(MAKE) go-test-record RUN='$(value RUN)'
+
 # Replay recorded acceptance tests without calling the API, which is also what
 # `make test` does. Tests listed in pendingRecordings are skipped until they are
 # recorded. RUN optionally narrows the tests.

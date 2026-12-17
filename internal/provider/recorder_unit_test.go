@@ -18,6 +18,7 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -370,4 +371,172 @@ func TestReplayRetryContext(t *testing.T) {
 	})
 	require.ErrorContains(t, err, "recording is likely out of date")
 	require.ErrorContains(t, err, "still creating")
+}
+
+// driftRecording rewrites every value reusePriorValues is meant to restore,
+// the way a live re-record of the same test would.
+func driftRecording(t *testing.T, data []byte, rec *recording) []byte {
+	t.Helper()
+	c := collectReusedValues(rec.Interactions)
+	require.NotEmpty(t, c.hosts)
+	require.NotEmpty(t, c.versions)
+	require.NotEmpty(t, c.times)
+	var reps []valueReplacement
+	for _, host := range c.hosts {
+		label, rest, _ := strings.Cut(host, ".")
+		reps = append(reps, valueReplacement{
+			from: host,
+			to:   label[:strings.LastIndex(label, "-")] + "-zzz9." + rest,
+		})
+	}
+	for _, version := range c.versions {
+		reps = append(reps, valueReplacement{from: version, to: version + "9"})
+	}
+	for _, values := range c.times {
+		for _, value := range values {
+			at, err := time.Parse(time.RFC3339, value)
+			require.NoError(t, err)
+			reps = append(reps, valueReplacement{from: value, to: at.Add(37 * time.Hour).Format(time.RFC3339Nano)})
+		}
+	}
+	require.NotEmpty(t, reps)
+	return applyReplacements(data, reps)
+}
+
+func TestReusePriorValuesRestoresVolatileValues(t *testing.T) {
+	original, err := os.ReadFile(filepath.Join(recordingsDir, "TestAccSqlUserResource.json"))
+	require.NoError(t, err)
+	var prior recording
+	require.NoError(t, json.Unmarshal(original, &prior))
+
+	drifted := driftRecording(t, original, &prior)
+	require.NotEqual(t, string(original), string(drifted))
+
+	tb := &fakeTB{TB: t}
+	reused := (&recorder{t: tb, prior: &prior}).reusePriorValues(drifted)
+	require.Equal(t, string(original), string(reused), "a re-record with no behavior change should produce no diff")
+	require.Empty(t, tb.errors)
+}
+
+func TestReusePriorValuesLeavesValuesTheProviderSends(t *testing.T) {
+	// start_time is both sent and returned, so restoring it would make the
+	// recording disagree with the request the next replay sends.
+	blackoutWindow := func(at string) *recording {
+		return &recording{
+			Version: recordingVersion,
+			Seed:    1,
+			Now:     time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+			Interactions: []*interaction{{
+				Method:       http.MethodPost,
+				Path:         "/api/v1/clusters/c/blackout-windows",
+				RequestBody:  json.RawMessage(fmt.Sprintf(`{"start_time": %q}`, at)),
+				Status:       http.StatusOK,
+				ResponseBody: json.RawMessage(fmt.Sprintf(`{"start_time": %q, "created_at": %q}`, at, at)),
+				Count:        1,
+			}},
+		}
+	}
+	data, err := marshalJSON(blackoutWindow("2026-03-04T05:06:07Z"), true)
+	require.NoError(t, err)
+
+	tb := &fakeTB{TB: t}
+	reused := (&recorder{t: tb, prior: blackoutWindow("2026-01-02T03:04:05Z")}).reusePriorValues(data)
+	require.Equal(t, string(data), string(reused))
+	require.Contains(t, strings.Join(tb.logs, "\n"), "the provider sends it")
+}
+
+func TestReusePriorValuesSkipsGroupsThatDoNotLineUp(t *testing.T) {
+	backups := func(host string, at ...string) *recording {
+		items := make([]string, len(at))
+		for i, value := range at {
+			items[i] = fmt.Sprintf(`{"created_at": %q}`, value)
+		}
+		return &recording{
+			Version: recordingVersion,
+			Seed:    1,
+			Now:     time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+			Interactions: []*interaction{{
+				Method:       http.MethodGet,
+				Path:         "/api/v1/clusters/c/backups",
+				Status:       http.StatusOK,
+				ResponseBody: json.RawMessage(fmt.Sprintf(`{"sql_dns": %q, "backups": [%s]}`, host, strings.Join(items, ", "))),
+				Count:        1,
+			}},
+		}
+	}
+	// The cluster moved region, and the run took one more backup than the
+	// recording did.
+	prior := backups("tftest-abc-1111.gcp-us-east1.cockroachlabs.cloud", "2026-01-02T03:04:05Z")
+	next := backups("tftest-abc-2222.gcp-us-west2.cockroachlabs.cloud", "2026-03-04T05:06:07Z", "2026-03-04T06:07:08Z")
+	data, err := marshalJSON(next, true)
+	require.NoError(t, err)
+
+	tb := &fakeTB{TB: t}
+	reused := (&recorder{t: tb, prior: prior}).reusePriorValues(data)
+	require.Equal(t, string(data), string(reused))
+	logs := strings.Join(tb.logs, "\n")
+	require.Contains(t, logs, "re-recording every created_at")
+	require.Contains(t, logs, "nothing it pairs with")
+}
+
+func TestReusePriorValuesSkipsAmbiguousValues(t *testing.T) {
+	// Both hostnames differ only in the suffix the server appends, so there is
+	// no way to tell which one pairs with which.
+	clusters := func(hosts ...string) *recording {
+		interactions := make([]*interaction, len(hosts))
+		for i, host := range hosts {
+			interactions[i] = &interaction{
+				Method:       http.MethodGet,
+				Path:         fmt.Sprintf("/api/v1/clusters/c%d", i),
+				Status:       http.StatusOK,
+				ResponseBody: json.RawMessage(fmt.Sprintf(`{"sql_dns": %q}`, host)),
+				Count:        1,
+			}
+		}
+		return &recording{Version: recordingVersion, Seed: 1, Interactions: interactions}
+	}
+	const region = ".gcp-us-east1.cockroachlabs.cloud"
+	prior := clusters("tftest-abc-1111"+region, "tftest-abc-2222"+region)
+	next := clusters("tftest-abc-3333"+region, "tftest-abc-4444"+region)
+	data, err := marshalJSON(next, true)
+	require.NoError(t, err)
+
+	tb := &fakeTB{TB: t}
+	reused := (&recorder{t: tb, prior: prior}).reusePriorValues(data)
+	require.Equal(t, string(data), string(reused))
+	require.Contains(t, strings.Join(tb.logs, "\n"), "more than one value pairs with it")
+}
+
+func TestRecordingRefreshKeepsSeedButNotValues(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "TestCluster.json")
+	recordFolderTraffic(t, path)
+
+	tb := &fakeTB{TB: t}
+	rec := newRecordingRecorder(tb, path)
+	require.NotNil(t, rec.prior)
+
+	t.Setenv(recordingFreshEnvVar, "1")
+	refreshed := newRecordingRecorder(tb, path)
+	require.Nil(t, refreshed.prior)
+	require.Equal(t, rec.rec.Seed, refreshed.rec.Seed)
+}
+
+func TestValueStems(t *testing.T) {
+	for _, tc := range []struct{ host, stem string }{
+		{"tftest-abc-1111.gcp-us-east1.cockroachlabs.cloud", "tftest-abc.gcp-us-east1.cockroachlabs.cloud"},
+		{"admin-tftest-abc-1111.jxf.gcp-us-east1.cockroachlabs.cloud", "admin-tftest-abc.jxf.gcp-us-east1.cockroachlabs.cloud"},
+		{"localhost", ""},
+		{"nodash.gcp-us-east1.cockroachlabs.cloud", ""},
+	} {
+		require.Equal(t, tc.stem, hostStem(tc.host), tc.host)
+	}
+	for _, tc := range []struct{ version, stem string }{
+		{"v26.2.11", "26.2.3"},
+		{"26.2.11", "26.2.3"},
+		{"v26.2", "26.2.2"},
+		{"v26", ""},
+		{"v26.2.preview", ""},
+	} {
+		require.Equal(t, tc.stem, versionStem(tc.version), tc.version)
+	}
 }

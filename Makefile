@@ -18,7 +18,7 @@ generate:
 	go generate
 
 update-sdk:
-	go get github.com/cockroachdb/cockroach-cloud-sdk-go/v11
+	go get github.com/cockroachdb/cockroach-cloud-sdk-go/v12
 	go generate ./mock
 
 release:

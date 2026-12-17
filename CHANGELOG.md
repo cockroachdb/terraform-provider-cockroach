@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Bumped version of cockroach-cloud-sdk-go from v10 to v11.
+- Bumped version of cockroach-cloud-sdk-go from v11 to v12.
 
 ### Fixed
 

@@ -25,7 +25,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/cockroachdb/cockroach-cloud-sdk-go/v11/pkg/client"
+	"github.com/cockroachdb/cockroach-cloud-sdk-go/v12/pkg/client"
 	mock_client "github.com/cockroachdb/terraform-provider-cockroach/mock"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
@@ -83,7 +83,7 @@ func TestIntegrationMetricExportOTLPConfigResource(t *testing.T) {
 			mu.Lock()
 			defer mu.Unlock()
 			current = nil
-			return client.NewDeleteMetricExportResponse(clusterID), httpOk, nil
+			return &client.DeleteMetricExportResponse{ClusterId: clusterID}, httpOk, nil
 		})
 	testMetricExportOTLPConfigResource(t, true, "", fmt.Sprintf("%q", clusterID), otlpMetricExportTestRole, "us-east-1", "", "test-external-id")
 }

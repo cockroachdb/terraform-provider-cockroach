@@ -485,6 +485,20 @@ func (r *clusterResource) Schema(
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
+					"warm_sql_pods": schema.Int64Attribute{
+						Optional: true,
+						Computed: true,
+						Validators: []validator.Int64{
+							int64validator.Any(int64validator.OneOf(0), int64validator.Between(3, 500)),
+						},
+						// A null state (value hidden) plans as known after apply.
+						// Copying the null would fail the apply if the flag turns
+						// on between plan and apply.
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
+						Description: "Limited Access: Number of warm SQL pods each region of the host cluster keeps, so a waking virtual cluster doesn't wait for a new pod. Each reserves about 1 GB of memory on the host's nodes; the host's capacity isn't checked. Omit to keep the current value, `0` for the default, otherwise `3` to `500`. Applied in the background. Cockroach Labs can override the count. Requires a feature flag on the organization; while it's off, the value is hidden and changes made outside Terraform aren't detected.",
+					},
 				},
 			},
 			"regions": schema.ListNestedAttribute{
@@ -1039,6 +1053,10 @@ func (r *clusterResource) Create(
 			hardware.DiskIops = &diskiops
 		}
 		host.Hardware = hardware
+		// 0 and omitted both mean the default.
+		if IsKnown(cfg.WarmSqlPods) && cfg.WarmSqlPods.ValueInt64() > 0 {
+			host.WarmSqlPods = ptr(int32(cfg.WarmSqlPods.ValueInt64()))
+		}
 		// Network visibility is left to the server, which makes every host
 		// cluster private.
 		if cfg.CidrRange.ValueString() != "" {
@@ -2028,11 +2046,47 @@ func (r *clusterResource) Update(
 		}
 	}
 
+	// The API refuses warm_sql_pods with any other change, so it gets its own
+	// request, last. It needs a CREATED cluster, which the wait above
+	// confirmed, and takes no lock, so nothing waits after it.
+	warmFailed, warmSent := false, false
+	if warmSQLPods, ok := warmSQLPodsUpdate(plan.HostConfig, state.HostConfig, hostWarmPool(clusterObj)); ok {
+		traceAPICall("UpdateCluster")
+		warmCluster, _, err := r.provider.service.UpdateCluster(ctx, state.ID.ValueString(),
+			&client.UpdateClusterSpecification{
+				Host: &client.HostClusterUpdateSpecification{WarmSqlPods: warmSQLPods},
+			})
+		if err != nil {
+			resp.Diagnostics.AddError(
+				"Error updating cluster",
+				fmt.Sprintf("Could not update warm SQL pods: %s\n\nChanges made earlier in this apply are saved in state.",
+					formatAPIErrorMessage(err)),
+			)
+			// Don't return early here so the other changes are persisted.
+			warmFailed = true
+		} else {
+			clusterObj = warmCluster
+			warmSent = true
+		}
+	}
+
 	// Set state.
 	var newState CockroachCluster
 	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, securitySettings, &newState, &plan)
 	resp.Diagnostics.Append(diags...)
 	continuumKeepPlannedEdition(&newState, &plan)
+	if newState.HostConfig != nil {
+		switch {
+		case warmFailed:
+			// The value wasn't changed, so keep what the cluster has.
+			newState.HostConfig.WarmSqlPods = warmSQLPodsFromAPI(hostWarmPool(clusterObj), state.HostConfig)
+		case !warmSent && plan.HostConfig != nil && IsKnown(plan.HostConfig.WarmSqlPods):
+			// Nothing was sent, so keep the planned value, as the TLS policy
+			// does. It differs from the API's only for a stale state, which
+			// the next refresh fixes.
+			newState.HostConfig.WarmSqlPods = plan.HostConfig.WarmSqlPods
+		}
+	}
 
 	newState.Timeouts = plan.Timeouts
 	diags = resp.State.Set(ctx, newState)
@@ -2162,6 +2216,54 @@ func sortRegionsByPlan(regions *[]client.Region, plan []Region) {
 	sort.SliceStable(*regions, func(i, j int) bool {
 		return ordinalFor((*regions)[i].Name) < ordinalFor((*regions)[j].Name)
 	})
+}
+
+// warmSQLPodsUpdate returns the value to send and whether to send it. It
+// sends only when the plan changes the state value, as the TLS policy does,
+// so ignore_changes and -refresh=false never send a stale value. With a null
+// state it compares the API's value; when that is hidden too, null to 0 isn't
+// sent, since both mean the default and the API would refuse it. So after an
+// import with the flag off, a configured 0 takes one apply that sends nothing.
+func warmSQLPodsUpdate(
+	planned, state *HostClusterConfig, current *client.HostWarmPool,
+) (*int32, bool) {
+	if planned == nil || !IsKnown(planned.WarmSqlPods) {
+		return nil, false
+	}
+	want := planned.WarmSqlPods.ValueInt64()
+	switch {
+	case state != nil && IsKnown(state.WarmSqlPods):
+		if state.WarmSqlPods.ValueInt64() == want {
+			return nil, false
+		}
+	case current != nil:
+		if int64(current.CountPerRegion) == want {
+			return nil, false
+		}
+	case want == 0:
+		return nil, false
+	}
+	return ptr(int32(want)), true
+}
+
+// hostWarmPool returns the warm pool the API reports for a host cluster, or nil.
+func hostWarmPool(cluster *client.Cluster) *client.HostWarmPool {
+	if cluster == nil || cluster.Config.Host == nil {
+		return nil
+	}
+	return cluster.Config.Host.WarmPool
+}
+
+// warmSQLPodsFromAPI returns the state value. A null pool means the flag is
+// off while the set value still applies, so the prior value is kept.
+func warmSQLPodsFromAPI(pool *client.HostWarmPool, prior *HostClusterConfig) types.Int64 {
+	if pool != nil {
+		return types.Int64Value(int64(pool.CountPerRegion))
+	}
+	if prior != nil && IsKnown(prior.WarmSqlPods) {
+		return prior.WarmSqlPods
+	}
+	return types.Int64Null()
 }
 
 // loadClusterToTerraformState translates the cluster from an API response into the
@@ -2336,6 +2438,11 @@ func loadClusterToTerraformState(
 			DiskIops:       types.Int64Value(int64(clusterObj.Config.Host.DiskIops)),
 			CidrRange:      types.StringValue(clusterObj.CidrRange),
 		}
+		var priorHost *HostClusterConfig
+		if plan != nil {
+			priorHost = plan.HostConfig
+		}
+		state.HostConfig.WarmSqlPods = warmSQLPodsFromAPI(clusterObj.Config.Host.WarmPool, priorHost)
 	}
 
 	// If backupConfig is nil, consider it unknown and populate it as such.

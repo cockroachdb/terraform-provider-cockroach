@@ -345,6 +345,7 @@ Optional:
 - `disk_iops` (Number) Number of disk I/O operations per second that are permitted on each node in the cluster. Only configurable for AWS clusters during creation. For GCP clusters, this value is ignored and the cloud provider default is used. Omit this attribute to use the server-side default based on machine type and storage size. The provisioned value may differ from the requested value.
 - `num_virtual_cpus` (Number) Number of virtual CPUs per node in the cluster. Must be at least 4. Mutually exclusive with per-region `regions[].num_virtual_cpus`. One of `num_virtual_cpus` or `regions[].num_virtual_cpus` is required.
 - `storage_gib` (Number) Storage amount per node in GiB.
+- `warm_sql_pods` (Number) Limited Access: Number of warm SQL pods each region of the host cluster keeps, so a waking virtual cluster doesn't wait for a new pod. Each reserves about 1 GB of memory on the host's nodes; the host's capacity isn't checked. Omit to keep the current value, `0` for the default, otherwise `3` to `500`. Applied in the background. Cockroach Labs can override the count. Requires a feature flag on the organization; while it's off, the value is hidden and changes made outside Terraform aren't detected.
 
 Read-Only:
 

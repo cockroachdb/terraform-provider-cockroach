@@ -60,17 +60,20 @@ type DedicatedClusterConfig struct {
 	SupportsClusterVirtualization types.Bool    `tfsdk:"supports_cluster_virtualization"`
 }
 
-// HostClusterConfig describes the hardware of a host cluster. It is the
-// dedicated hardware block minus supports_cluster_virtualization, which the API
-// reserves for hosts, minus private_network_visibility, which is always
-// private, and minus machine_type, which is legacy. Sizing is always by
-// num_virtual_cpus, so the dedicated view below leaves the machine type null.
+// HostClusterConfig describes the hardware and warm_sql_pods of a host
+// cluster. The hardware is the dedicated hardware block minus
+// supports_cluster_virtualization, which the API reserves for hosts, minus
+// private_network_visibility, which is always private, and minus machine_type,
+// which is legacy. Sizing is always by num_virtual_cpus, so the dedicated view
+// below leaves the machine type null.
 type HostClusterConfig struct {
 	NumVirtualCpus types.Int64   `tfsdk:"num_virtual_cpus"`
 	StorageGib     types.Int64   `tfsdk:"storage_gib"`
 	MemoryGib      types.Float64 `tfsdk:"memory_gib"`
 	DiskIops       types.Int64   `tfsdk:"disk_iops"`
 	CidrRange      types.String  `tfsdk:"cidr_range"`
+	// Not hardware, so hardware and applyHardware leave it out.
+	WarmSqlPods types.Int64 `tfsdk:"warm_sql_pods"`
 }
 
 // hardware returns a copy of the block in the dedicated shape it is a subset

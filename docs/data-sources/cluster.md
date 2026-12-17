@@ -125,6 +125,7 @@ Read-Only:
 - `memory_gib` (Number) Memory per node in GiB.
 - `num_virtual_cpus` (Number) Number of virtual CPUs per node in the cluster.
 - `storage_gib` (Number) Storage amount per node in GiB.
+- `warm_sql_pods` (Number) Number of warm SQL pods each region of the host cluster keeps. `0` means the default. Null when the feature flag is off for the organization.
 
 
 <a id="nestedatt--regions"></a>

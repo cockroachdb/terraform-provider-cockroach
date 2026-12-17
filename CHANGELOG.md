@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Mission Critical clusters, to require TLS 1.3 for SQL, RPC and HTTP
   connections. Setting `TLS_1_3_ONLY` requires a feature flag to be enabled on
   your organization.
+- Added `host.warm_sql_pods` to the `cockroach_cluster` resource and data source
+  to set how many warm SQL pods each region of a host cluster keeps. Limited
+  Access: requires a feature flag to be enabled on your organization.
 
 ### Changed
 

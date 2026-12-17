@@ -257,6 +257,8 @@ var unrecordedAccTests = map[string]string{
 	// clusters, and this test creates its own cluster.
 	"TestAccOTLPLogExportConfigResource": "needs TF_VAR_otlp_endpoint, plus OTLP log export enabled for the org and the cluster",
 
+	"TestAccHostClusterWarmSQLPods": "needs COCKROACH_CONTINUUM_API_KEY, COCKROACH_HOST_WARM_POOL_ENABLED and HostWarmPoolConfigEnabled on the Continuum test org",
+
 	"TestAccDedicatedClusterHeterogeneous":              "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
 	"TestAccDedicatedClusterHomogeneousToHeterogeneous": "needs COCKROACH_HETEROGENEOUS_ENABLED and an org with heterogeneous machine types enabled",
 	"TestAccServiceAccountAllowlistEntryResource":       "needs COCKROACH_SA_IP_ALLOWLIST_ENABLED and an org with the service account IP allowlist feature",

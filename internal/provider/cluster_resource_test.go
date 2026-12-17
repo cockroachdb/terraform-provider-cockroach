@@ -70,6 +70,9 @@ const (
 	// test, which needs a feature flag on the test organization.
 	CockroachTLSPolicyEnabled string = "COCKROACH_TLS_POLICY_ENABLED"
 
+	// CockroachHostWarmPoolEnabled gates the live warm_sql_pods acceptance test.
+	CockroachHostWarmPoolEnabled string = "COCKROACH_HOST_WARM_POOL_ENABLED"
+
 	// cockroachContinuumAPIKey holds an API key for a Cockroach Continuum-enabled
 	// organization. Continuum acceptance tests authenticate with it instead of
 	// COCKROACH_API_KEY, and are skipped when it is unset.
@@ -6348,6 +6351,44 @@ data "cockroach_cluster" "test" {
 	})
 }
 
+// TestAccHostClusterWarmSQLPods sets, imports and resets warm_sql_pods. The
+// Continuum test org lacks HostWarmPoolConfigEnabled, so it isn't recorded.
+func TestAccHostClusterWarmSQLPods(t *testing.T) {
+	unrecordedAccTestSetup(t)
+	if os.Getenv(CockroachHostWarmPoolEnabled) == "" {
+		t.Skipf("%s is not set; skipping warm_sql_pods acceptance test", CockroachHostWarmPoolEnabled)
+	}
+	clusterName := fmt.Sprintf("%s-host-warm-%s", tfTestPrefix, GenerateRandomString(3))
+
+	step := func(warm string, check string) resource.TestStep {
+		return resource.TestStep{
+			Config: warmPoolHostConfig(clusterName, 15, warm, "") + warmPoolDataSource,
+			Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", check),
+				resource.TestCheckResourceAttr("data.cockroach_cluster.test", "host.warm_sql_pods", check),
+			),
+		}
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               false,
+		PreCheck:                 func() { testAccContinuumPreCheck(t) },
+		ProtoV6ProviderFactories: continuumProviderFactories(),
+		Steps: []resource.TestStep{
+			step("warm_sql_pods = 3", "3"),
+			step("warm_sql_pods = 4", "4"),
+			{
+				ResourceName:      "cockroach_cluster.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// Import has no plan to compare against, so it surfaces the
+				// per-region vCPU count the server reports. See CC-37253.
+				ImportStateVerifyIgnore: []string{"regions.0.num_virtual_cpus"},
+			},
+			step("warm_sql_pods = 0", "0"),
+		},
+	})
+}
+
 // TestIntegrationHostClusterResource verifies that a host cluster is created and
 // updated through the host specification rather than the dedicated one.
 func TestIntegrationHostClusterResource(t *testing.T) {
@@ -6600,6 +6641,41 @@ func TestLoadClusterToTerraformStateHost(t *testing.T) {
 		require.True(t, state.Regions[0].MachineType.IsNull())
 		require.Equal(t, int64(4), state.Regions[0].NumVirtualCpus.ValueInt64())
 	})
+
+	t.Run("maps configured warm SQL pods", func(t *testing.T) {
+		withPool := cluster
+		host := *cluster.Config.Host
+		host.WarmPool = &client.HostWarmPool{CountPerRegion: 30, RegionTargets: map[string]int32{testRegion: 30}}
+		withPool.Config.Host = &host
+		var state CockroachCluster
+		diags := loadClusterToTerraformState(ctx, &withPool, nil, nil, &state, nil)
+		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
+		require.Equal(t, types.Int64Value(30), state.HostConfig.WarmSqlPods)
+	})
+
+	t.Run("keeps the prior value when warm_pool is null", func(t *testing.T) {
+		prior := CockroachCluster{HostConfig: &HostClusterConfig{WarmSqlPods: types.Int64Value(40)}}
+		var state CockroachCluster
+		diags := loadClusterToTerraformState(ctx, &cluster, nil, nil, &state, &prior)
+		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
+		require.Equal(t, types.Int64Value(40), state.HostConfig.WarmSqlPods)
+	})
+
+	t.Run("null without warm_pool or a prior value", func(t *testing.T) {
+		var state CockroachCluster
+		diags := loadClusterToTerraformState(ctx, &cluster, nil, nil, &state, nil)
+		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
+		require.True(t, state.HostConfig.WarmSqlPods.IsNull())
+	})
+}
+
+func TestWarmSQLPodsFromAPI(t *testing.T) {
+	prior := &HostClusterConfig{WarmSqlPods: types.Int64Value(30)}
+	require.Equal(t, types.Int64Value(50), warmSQLPodsFromAPI(&client.HostWarmPool{CountPerRegion: 50}, prior))
+	require.Equal(t, types.Int64Value(0), warmSQLPodsFromAPI(&client.HostWarmPool{CountPerRegion: 0}, prior))
+	require.Equal(t, types.Int64Value(30), warmSQLPodsFromAPI(nil, prior))
+	require.True(t, warmSQLPodsFromAPI(nil, nil).IsNull())
+	require.True(t, warmSQLPodsFromAPI(nil, &HostClusterConfig{WarmSqlPods: types.Int64Unknown()}).IsNull())
 }
 
 // TestIntegrationHostClusterConfigValidation verifies the host block's
@@ -6633,6 +6709,36 @@ resource "cockroach_cluster" "test" {
 		config      string
 		expectError *regexp.Regexp
 	}{
+		{
+			name:        "warm_sql_pods 1",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 1"),
+			expectError: regexp.MustCompile(`(?s)Attribute host.warm_sql_pods value must be`),
+		},
+		{
+			name:        "warm_sql_pods 2",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 2"),
+			expectError: regexp.MustCompile(`(?s)Attribute host.warm_sql_pods value must be`),
+		},
+		{
+			name:        "warm_sql_pods 501",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 501"),
+			expectError: regexp.MustCompile(`(?s)Attribute host.warm_sql_pods value must be`),
+		},
+		{
+			name:        "warm_sql_pods 0",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 0"),
+			expectError: nil,
+		},
+		{
+			name:        "warm_sql_pods 3",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 3"),
+			expectError: nil,
+		},
+		{
+			name:        "warm_sql_pods 500",
+			config:      hostConfig(`edition = "MISSION_CRITICAL"`, "warm_sql_pods = 500"),
+			expectError: nil,
+		},
 		{
 			name:        "standard edition",
 			config:      hostConfig(`edition = "STANDARD"`, ""),
@@ -6751,6 +6857,10 @@ resource "cockroach_cluster" "test" {
 					{
 						Config:      tc.config,
 						ExpectError: tc.expectError,
+						// Plan only, so a regression fails fast rather than
+						// applying against a mock with no expectations.
+						PlanOnly:           true,
+						ExpectNonEmptyPlan: tc.expectError == nil,
 					},
 				},
 			})
@@ -7527,5 +7637,886 @@ provider "cockroach" {
 				),
 			},
 		},
+	})
+}
+
+// warmPoolHostCluster returns a host cluster with the given warm pool.
+func warmPoolHostCluster(id, name string, storage int32, pool *client.HostWarmPool) client.Cluster {
+	edition := client.EDITIONTYPE_MISSION_CRITICAL
+	visibility := client.NETWORKVISIBILITYTYPE_PRIVATE
+	return client.Cluster{
+		Id:                id,
+		Name:              name,
+		CockroachVersion:  minSupportedClusterPatchVersion,
+		CloudProvider:     client.CLOUDPROVIDERTYPE_GCP,
+		State:             client.CLUSTERSTATETYPE_CREATED,
+		Edition:           &edition,
+		NetworkVisibility: &visibility,
+		Config: client.ClusterConfig{
+			Host: &client.HostClusterConfig{
+				MachineType: "n2-standard-4", NumVirtualCpus: 4, StorageGib: storage, MemoryGib: 16,
+				WarmPool: pool,
+			},
+		},
+		Regions: []client.Region{{Name: testRegion, NodeCount: 3}},
+	}
+}
+
+// warmPoolDataSource reads the cluster warmPoolHostConfig renders.
+const warmPoolDataSource = `
+data "cockroach_cluster" "test" {
+  id = cockroach_cluster.test.id
+}
+`
+
+// warmPoolHostConfig renders a host cluster config. extraHost goes inside the
+// host block and extraCluster at the top level.
+func warmPoolHostConfig(name string, storage int, extraHost, extraCluster string) string {
+	return fmt.Sprintf(`
+resource "cockroach_cluster" "test" {
+  name           = "%s"
+  cloud_provider = "GCP"
+  edition        = "MISSION_CRITICAL"
+  host = {
+    num_virtual_cpus = 4
+    storage_gib      = %d
+    %s
+  }
+  regions = [{ name = "`+testRegion+`", node_count = 3 }]
+  %s
+}
+`, name, storage, extraHost, extraCluster)
+}
+
+// TestIntegrationHostClusterImportWithoutWarmPool verifies that with the flag
+// off, import gives null and a config without the attribute plans no change.
+func TestIntegrationHostClusterImportWithoutWarmPool(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-nowarm-%s", tfTestPrefix, GenerateRandomString(3))
+	clusterID := uuid.Nil.String()
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	})()
+
+	cluster := warmPoolHostCluster(clusterID, clusterName, 15, nil)
+	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
+		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
+	s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
+
+	config := warmPoolHostConfig(clusterName, 15, "", "")
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				// Persisted, so the next step plans against it.
+				Config:             config,
+				ResourceName:       "cockroach_cluster.test",
+				ImportState:        true,
+				ImportStateId:      clusterID,
+				ImportStatePersist: true,
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if v, ok := states[0].Attributes["host.warm_sql_pods"]; ok && v != "" {
+						return fmt.Errorf("expected host.warm_sql_pods to be null after import, got %q", v)
+					}
+					return nil
+				},
+			},
+			{
+				Config:   config,
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterCreateWarmSQLPods verifies that create sends only
+// values above 0.
+func TestIntegrationHostClusterCreateWarmSQLPods(t *testing.T) {
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	for _, tc := range []struct {
+		name      string
+		extraHost string
+		wantSent  *int32
+		pool      *client.HostWarmPool
+		check     resource.TestCheckFunc
+	}{
+		{
+			name:      "set",
+			extraHost: "warm_sql_pods = 30",
+			wantSent:  ptr(int32(30)),
+			pool:      &client.HostWarmPool{CountPerRegion: 30},
+			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "30"),
+		},
+		{
+			name:      "zero",
+			extraHost: "warm_sql_pods = 0",
+			pool:      &client.HostWarmPool{CountPerRegion: 0},
+			check:     resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+		},
+		{
+			name:  "omitted",
+			check: resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
+		},
+		{
+			// With the flag on, the API reports 0 when no value was set.
+			name:  "omitted with the feature on",
+			pool:  &client.HostWarmPool{CountPerRegion: 0},
+			check: resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusterName := fmt.Sprintf("%s-host-warm-%s", tfTestPrefix, GenerateRandomString(3))
+			clusterID := uuid.Nil.String()
+			ctrl := gomock.NewController(t)
+			s := mock_client.NewMockService(ctrl)
+			defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+				return s
+			})()
+
+			cluster := warmPoolHostCluster(clusterID, clusterName, 15, tc.pool)
+			s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+				func(_ context.Context, req *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+					got := req.Spec.Host.WarmSqlPods
+					switch {
+					case tc.wantSent == nil && got != nil:
+						return nil, nil, fmt.Errorf("expected no warm_sql_pods, got %d", *got)
+					case tc.wantSent != nil && (got == nil || *got != *tc.wantSent):
+						return nil, nil, fmt.Errorf("expected warm_sql_pods %d, got %v", *tc.wantSent, got)
+					}
+					return withoutWarmPool(cluster), nil, nil
+				})
+			s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
+				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
+			s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
+
+			resource.Test(t, resource.TestCase{
+				IsUnitTest:               true,
+				PreCheck:                 func() { testAccPreCheck(t) },
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{{
+					Config: warmPoolHostConfig(clusterName, 15, tc.extraHost, ""),
+					Check:  tc.check,
+				}},
+			})
+		})
+	}
+}
+
+func TestWarmSQLPodsUpdate(t *testing.T) {
+	v := func(n int64) *HostClusterConfig { return &HostClusterConfig{WarmSqlPods: types.Int64Value(n)} }
+	null := &HostClusterConfig{WarmSqlPods: types.Int64Null()}
+	unknown := &HostClusterConfig{WarmSqlPods: types.Int64Unknown()}
+	pool := func(n int32) *client.HostWarmPool { return &client.HostWarmPool{CountPerRegion: n} }
+	for _, tc := range []struct {
+		name           string
+		planned, state *HostClusterConfig
+		current        *client.HostWarmPool
+		want           int32
+		wantSend       bool
+	}{
+		{name: "changed", planned: v(50), state: v(30), current: pool(30), want: 50, wantSend: true},
+		{name: "back to the default", planned: v(0), state: v(30), current: pool(30), want: 0, wantSend: true},
+		{name: "unchanged", planned: v(30), state: v(30), current: pool(30)},
+		// A refresh put the outside value in state, so the plan changes it.
+		{name: "changed outside Terraform", planned: v(30), state: v(45), current: pool(45), want: 30, wantSend: true},
+		// With a stale state or ignore_changes, the plan changes nothing.
+		{name: "stale state", planned: v(30), state: v(30), current: pool(45)},
+		{name: "null state, API reports a value", planned: v(0), state: null, current: pool(30), want: 0, wantSend: true},
+		{name: "null state, API agrees", planned: v(30), state: null, current: pool(30)},
+		{name: "hidden, changed", planned: v(40), state: v(30), want: 40, wantSend: true},
+		{name: "hidden, unchanged", planned: v(30), state: v(30)},
+		{name: "hidden, null state", planned: v(30), state: null, want: 30, wantSend: true},
+		// null and 0 both mean the default.
+		{name: "hidden, null state to 0", planned: v(0), state: null},
+		{name: "null plan", planned: null, state: v(30), current: pool(45)},
+		{name: "unknown", planned: unknown, state: v(30), current: pool(45)},
+		{name: "no host block", state: v(30), current: pool(45)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := warmSQLPodsUpdate(tc.planned, tc.state, tc.current)
+			require.Equal(t, tc.wantSend, ok)
+			if ok {
+				require.Equal(t, tc.want, *got)
+			}
+		})
+	}
+}
+
+// withoutWarmPool returns cluster as responses other than GetCluster report it.
+func withoutWarmPool(cluster client.Cluster) *client.Cluster {
+	if cluster.Config.Host != nil {
+		host := *cluster.Config.Host
+		host.WarmPool = nil
+		cluster.Config.Host = &host
+	}
+	return &cluster
+}
+
+// isWarmOnlyUpdate reports whether spec changes only warm_sql_pods.
+func isWarmOnlyUpdate(spec client.UpdateClusterSpecification) bool {
+	h := spec.Host
+	return h != nil && h.WarmSqlPods != nil && h.Hardware == nil && h.RegionNodes == nil &&
+		h.RegionMachineSpecs == nil && h.CmekRegionSpecs == nil && spec.Labels == nil &&
+		spec.DeleteProtection == nil && spec.CockroachVersion == nil && spec.ParentId == nil &&
+		spec.Plan == nil && spec.Dedicated == nil && spec.Serverless == nil
+}
+
+// warmPoolFake is a mocked host cluster that applies and records each
+// UpdateCluster.
+type warmPoolFake struct {
+	cluster client.Cluster
+	calls   []client.UpdateClusterSpecification
+	// warmErr fails warm-only requests with warmStatus (default 403).
+	warmErr    error
+	warmStatus int
+	// hiddenCount is the count kept while setFlag(false) hides the pool.
+	hiddenCount int32
+	backup      client.BackupConfiguration
+	// backupCalls records backup requests, and backupAfter how many
+	// UpdateCluster requests preceded each.
+	backupCalls []client.UpdateBackupConfigurationSpec
+	backupAfter []int
+	// onShape runs after a non-warm request, to change the cluster mid-apply
+	// as a stale state would.
+	onShape func()
+}
+
+func newWarmPoolFake(
+	t *testing.T, clusterID, clusterName string, pool *client.HostWarmPool,
+) (*warmPoolFake, func()) {
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+	m := &warmPoolFake{
+		cluster: warmPoolHostCluster(clusterID, clusterName, 15, pool),
+		backup:  *initialBackupConfig,
+	}
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	restore := HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	})
+
+	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, _ *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+			return withoutWarmPool(m.cluster), nil, nil
+		})
+	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).DoAndReturn(
+		func(_ context.Context, _ string) (*client.BackupConfiguration, *http.Response, error) {
+			b := m.backup
+			return &b, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().UpdateBackupConfiguration(gomock.Any(), clusterID, gomock.Any()).DoAndReturn(
+		func(_ context.Context, _ string, spec *client.UpdateBackupConfigurationSpec) (*client.BackupConfiguration, *http.Response, error) {
+			m.backupCalls = append(m.backupCalls, *spec)
+			m.backupAfter = append(m.backupAfter, len(m.calls))
+			if spec.RetentionDays != nil {
+				m.backup.RetentionDays = *spec.RetentionDays
+			}
+			b := m.backup
+			return &b, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
+		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
+			c := m.cluster
+			return &c, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().UpdateCluster(gomock.Any(), clusterID, gomock.Any()).DoAndReturn(
+		func(_ context.Context, _ string, spec *client.UpdateClusterSpecification) (*client.Cluster, *http.Response, error) {
+			m.calls = append(m.calls, *spec)
+			if isWarmOnlyUpdate(*spec) {
+				if m.warmErr != nil {
+					status := m.warmStatus
+					if status == 0 {
+						status = http.StatusForbidden
+					}
+					return nil, &http.Response{StatusCode: status}, m.warmErr
+				}
+				// The response carries the new warm pool.
+				host := *m.cluster.Config.Host
+				host.WarmPool = &client.HostWarmPool{CountPerRegion: *spec.Host.WarmSqlPods}
+				m.cluster.Config.Host = &host
+				c := m.cluster
+				return &c, httpOk, nil
+			}
+			if spec.Host != nil && spec.Host.WarmSqlPods != nil {
+				return nil, &http.Response{StatusCode: http.StatusBadRequest},
+					fmt.Errorf("warm SQL pod changes cannot be combined with other changes")
+			}
+			if spec.CockroachVersion != nil {
+				m.cluster.CockroachVersion = *spec.CockroachVersion + ".0"
+			}
+			if spec.Host != nil && spec.Host.Hardware != nil && spec.Host.Hardware.StorageGib != nil {
+				host := *m.cluster.Config.Host
+				host.StorageGib = *spec.Host.Hardware.StorageGib
+				m.cluster.Config.Host = &host
+			}
+			if spec.Labels != nil {
+				m.cluster.Labels = *spec.Labels
+			}
+			if m.onShape != nil {
+				m.onShape()
+			}
+			return withoutWarmPool(m.cluster), httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
+	return m, restore
+}
+
+// setFlag turns the feature on or off: off hides the pool and refuses warm
+// requests with a 403.
+func (m *warmPoolFake) setFlag(on bool) {
+	host := *m.cluster.Config.Host
+	if on {
+		m.warmErr = nil
+		if host.WarmPool == nil {
+			host.WarmPool = &client.HostWarmPool{CountPerRegion: m.hiddenCount}
+		}
+	} else {
+		m.warmErr = fmt.Errorf("configuring warm SQL pods is not enabled for this organization")
+		m.warmStatus = http.StatusForbidden
+		if host.WarmPool != nil {
+			m.hiddenCount = host.WarmPool.CountPerRegion
+		}
+		host.WarmPool = nil
+	}
+	m.cluster.Config.Host = &host
+}
+
+// expectCalls checks the recorded UpdateCluster requests in order, then clears
+// them.
+func (m *warmPoolFake) expectCalls(
+	want ...func(client.UpdateClusterSpecification) error,
+) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		defer func() { m.calls = nil }()
+		if len(m.calls) != len(want) {
+			return fmt.Errorf("expected %d UpdateCluster requests, got %d: %+v", len(want), len(m.calls), m.calls)
+		}
+		for i, check := range want {
+			if err := check(m.calls[i]); err != nil {
+				return fmt.Errorf("request %d: %w", i, err)
+			}
+		}
+		return nil
+	}
+}
+
+func warmOnly(n int32) func(client.UpdateClusterSpecification) error {
+	return func(spec client.UpdateClusterSpecification) error {
+		if !isWarmOnlyUpdate(spec) || *spec.Host.WarmSqlPods != n {
+			return fmt.Errorf("expected a warm-only request for %d, got %+v", n, spec)
+		}
+		return nil
+	}
+}
+
+func shapeWithoutWarm(storage *int32) func(client.UpdateClusterSpecification) error {
+	return func(spec client.UpdateClusterSpecification) error {
+		if spec.Host == nil || spec.Host.WarmSqlPods != nil {
+			return fmt.Errorf("expected a host shape request without warm_sql_pods, got %+v", spec.Host)
+		}
+		if storage != nil && (spec.Host.Hardware == nil || spec.Host.Hardware.StorageGib == nil ||
+			*spec.Host.Hardware.StorageGib != *storage) {
+			return fmt.Errorf("expected storage %d, got %+v", *storage, spec.Host.Hardware)
+		}
+		return nil
+	}
+}
+
+func versionOnly(version string) func(client.UpdateClusterSpecification) error {
+	return func(spec client.UpdateClusterSpecification) error {
+		if spec.CockroachVersion == nil || *spec.CockroachVersion != version || spec.Host != nil {
+			return fmt.Errorf("expected a version-only request for %s, got %+v", version, spec)
+		}
+		return nil
+	}
+}
+
+// TestIntegrationHostClusterUpdateWarmSQLPods verifies that warm_sql_pods goes
+// in its own request, last, and only when it changed.
+func TestIntegrationHostClusterUpdateWarmSQLPods(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-warmupd-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	const name = "cockroach_cluster.test"
+	cfg := func(storage int, warm, cluster string) string {
+		return warmPoolHostConfig(clusterName, storage, warm, cluster)
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: cfg(15, "warm_sql_pods = 30", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "30"),
+				),
+			},
+			{
+				Config: cfg(15, "warm_sql_pods = 50", "") + warmPoolDataSource,
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil), warmOnly(50)),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "50"),
+					resource.TestCheckResourceAttr("data.cockroach_cluster.test", "host.warm_sql_pods", "50"),
+				),
+			},
+			{
+				Config: cfg(100, "warm_sql_pods = 60", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(60)),
+					resource.TestCheckResourceAttr(name, "host.storage_gib", "100"),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "60"),
+				),
+			},
+			{
+				Config: cfg(120, "warm_sql_pods = 60", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(120)))),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "60"),
+				),
+			},
+			{
+				Config: cfg(120, "warm_sql_pods = 0", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil), warmOnly(0)),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "0"),
+				),
+			},
+			{
+				Config: cfg(140, "warm_sql_pods = 70", `cockroach_version = "`+latestClusterMajorVersion+`"`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(versionOnly(latestClusterMajorVersion), shapeWithoutWarm(ptr(int32(140))), warmOnly(70)),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "70"),
+				),
+			},
+			{
+				// A value changed outside Terraform is set back.
+				PreConfig: func() {
+					host := *m.cluster.Config.Host
+					host.WarmPool = &client.HostWarmPool{CountPerRegion: 99}
+					m.cluster.Config.Host = &host
+				},
+				Config: cfg(140, "warm_sql_pods = 70", `cockroach_version = "`+latestClusterMajorVersion+`"`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(140))), warmOnly(70)),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "70"),
+				),
+			},
+			{
+				// Leaving the attribute out keeps the current value.
+				Config:   cfg(140, "", `cockroach_version = "`+latestClusterMajorVersion+`"`),
+				PlanOnly: true,
+			},
+			{
+				// An unrelated change plans the current value and sends no
+				// warm request.
+				Config: cfg(160, "", `cockroach_version = "`+latestClusterMajorVersion+`"`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("host").AtMapKey("warm_sql_pods"), knownvalue.Int64Exact(70)),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(160)))),
+					resource.TestCheckResourceAttr(name, "host.warm_sql_pods", "70"),
+				),
+			},
+			{
+				// Import with the feature on reads the API's value.
+				ResourceName:      name,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterLabelsOnlyNoWarmCall verifies that an apply that
+// doesn't change warm_sql_pods never sends it.
+func TestIntegrationHostClusterLabelsOnlyNoWarmCall(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-labels-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, nil)
+	defer restore()
+
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: warmPoolHostConfig(clusterName, 15, "", ""),
+				Check:  m.expectCalls(),
+			},
+			{
+				Config: warmPoolHostConfig(clusterName, 15, "", `labels = { team = "db" }`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil)),
+					resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
+				),
+			},
+			{
+				// Writing the default explicitly sends nothing.
+				Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 0", `labels = { team = "db" }`),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+				),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmCallServerError verifies that a 500 fails the
+// apply, earlier changes are saved, and re-applying converges.
+func TestIntegrationHostClusterWarmCallServerError(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-5xx-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", "")},
+			{
+				PreConfig: func() {
+					m.calls = nil
+					m.warmErr = fmt.Errorf("internal error")
+					m.warmStatus = http.StatusInternalServerError
+				},
+				Config:      warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 45", ""),
+				ExpectError: regexp.MustCompile(`(?s)Could not update warm SQL pods.*internal error`),
+			},
+			{
+				// Storage 100 was saved; warm kept 30.
+				PreConfig: func() {
+					if err := m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(45))(nil); err != nil {
+						t.Errorf("failed apply: %v", err)
+					}
+				},
+				Config:   warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 30", ""),
+				PlanOnly: true,
+			},
+			{
+				PreConfig: func() { m.warmErr = nil },
+				Config:    warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 45", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(45)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "45"),
+				),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmCall403 verifies that a 403 fails the apply,
+// earlier changes are saved, and re-applying with the flag on converges.
+func TestIntegrationHostClusterWarmCall403(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-403-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	config := warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 50", "")
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", "")},
+			{
+				PreConfig: func() {
+					m.calls = nil
+					m.setFlag(false)
+				},
+				Config:      config,
+				ExpectError: regexp.MustCompile(`(?s)Could not update warm SQL pods.*not\s+enabled\s+for\s+this\s+organization`),
+			},
+			{
+				// Storage 100 was saved; warm kept 30.
+				PreConfig: func() {
+					if err := m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(50))(nil); err != nil {
+						t.Errorf("failed apply: %v", err)
+					}
+				},
+				Config:   warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 30", ""),
+				PlanOnly: true,
+			},
+			{
+				PreConfig: func() { m.setFlag(true) },
+				Config:    config,
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(50)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.storage_gib", "100"),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "50"),
+				),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmPoolHiddenAfterSet verifies that once the API
+// hides the pool, state keeps the value and never resends it.
+func TestIntegrationHostClusterWarmPoolHiddenAfterSet(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-hidden-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	hide := func() {
+		host := *m.cluster.Config.Host
+		host.WarmPool = nil
+		m.cluster.Config.Host = &host
+		m.calls = nil
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", "")},
+			{
+				PreConfig: hide,
+				Config:    warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", ""),
+				PlanOnly:  true,
+			},
+			{
+				Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", `labels = { team = "db" }`) +
+					warmPoolDataSource,
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(nil)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "30"),
+					resource.TestCheckNoResourceAttr("data.cockroach_cluster.test", "host.warm_sql_pods"),
+				),
+			},
+			{
+				// A change while hidden is sent and refused.
+				PreConfig: func() {
+					m.warmErr = fmt.Errorf("configuring warm SQL pods is not enabled for this organization")
+				},
+				Config:      warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 40", `labels = { team = "db" }`),
+				ExpectError: regexp.MustCompile(`(?s)Could not update warm SQL pods.*not\s+enabled\s+for\s+this\s+organization`),
+			},
+			{
+				PreConfig: func() {
+					if err := m.expectCalls(shapeWithoutWarm(nil), warmOnly(40))(nil); err != nil {
+						t.Errorf("refused apply: %v", err)
+					}
+				},
+				Config:   warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", `labels = { team = "db" }`),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmCallFailureKeepsBackupUpdate verifies that a
+// refused warm request doesn't stop the backup change in the same apply.
+func TestIntegrationHostClusterWarmCallFailureKeepsBackupUpdate(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-backup-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	backup := func(days int) string {
+		return fmt.Sprintf(`backup_config = { enabled = true, retention_days = %d, frequency_minutes = 60 }`, days)
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", backup(30))},
+			{
+				PreConfig: func() {
+					m.calls = nil
+					m.backupCalls = nil
+					m.backupAfter = nil
+					m.setFlag(false)
+				},
+				Config:      warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 50", backup(7)),
+				ExpectError: regexp.MustCompile(`(?s)Could not update warm SQL pods.*not\s+enabled\s+for\s+this\s+organization`),
+			},
+			{
+				PreConfig: func() {
+					if len(m.backupCalls) != 1 || m.backupCalls[0].RetentionDays == nil || *m.backupCalls[0].RetentionDays != 7 {
+						t.Errorf("expected one backup update to 7 days, got %+v", m.backupCalls)
+					}
+					// Backup runs between the shape and warm requests.
+					if len(m.backupAfter) != 1 || m.backupAfter[0] != 1 {
+						t.Errorf("expected the backup update after the shape request only, got %v", m.backupAfter)
+					}
+					if err := m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(50))(nil); err != nil {
+						t.Errorf("refused apply: %v", err)
+					}
+				},
+				Config:   warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 30", backup(7)),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmSQLPodsIgnoreChanges verifies that with
+// ignore_changes, an unrelated change doesn't overwrite an outside change.
+func TestIntegrationHostClusterWarmSQLPodsIgnoreChanges(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-ignore-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	const lifecycle = `lifecycle { ignore_changes = [host.warm_sql_pods] }`
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", lifecycle)},
+			{
+				PreConfig: func() {
+					m.calls = nil
+					host := *m.cluster.Config.Host
+					host.WarmPool = &client.HostWarmPool{CountPerRegion: 50}
+					m.cluster.Config.Host = &host
+				},
+				Config: warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 30", lifecycle),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(100)))),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "50"),
+				),
+			},
+			{
+				// Changed again after the refresh, as under -refresh=false:
+				// the newer 70 isn't overwritten.
+				PreConfig: func() {
+					m.onShape = func() {
+						host := *m.cluster.Config.Host
+						host.WarmPool = &client.HostWarmPool{CountPerRegion: 70}
+						m.cluster.Config.Host = &host
+						m.onShape = nil
+					}
+				},
+				Config: warmPoolHostConfig(clusterName, 120, "warm_sql_pods = 30", lifecycle),
+				Check:  m.expectCalls(shapeWithoutWarm(ptr(int32(120)))),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmSQLPodsStaleState verifies that dropping the
+// attribute while the value moved after the refresh sends nothing and stays
+// consistent.
+func TestIntegrationHostClusterWarmSQLPodsStaleState(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-stale-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, &client.HostWarmPool{CountPerRegion: 30})
+	defer restore()
+
+	setPool := func(n int32) func() {
+		return func() {
+			host := *m.cluster.Config.Host
+			host.WarmPool = &client.HostWarmPool{CountPerRegion: n}
+			m.cluster.Config.Host = &host
+			m.onShape = nil
+		}
+	}
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", "")},
+			{
+				// The value moves to 50 mid-apply; state keeps the planned 30.
+				PreConfig: func() {
+					m.calls = nil
+					m.onShape = setPool(50)
+				},
+				Config: warmPoolHostConfig(clusterName, 100, "", ""),
+				Check:  m.expectCalls(shapeWithoutWarm(ptr(int32(100)))),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterWarmSQLPodsNullStateFlagOn verifies that with a
+// null state, a configured 0 is sent once the API reports a value.
+func TestIntegrationHostClusterWarmSQLPodsNullStateFlagOn(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-host-nullon-%s", tfTestPrefix, GenerateRandomString(3))
+	m, restore := newWarmPoolFake(t, uuid.Nil.String(), clusterName, nil)
+	defer restore()
+	m.setFlag(false)
+	m.hiddenCount = 50
+
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: warmPoolHostConfig(clusterName, 15, "", ""),
+				Check:  resource.TestCheckNoResourceAttr("cockroach_cluster.test", "host.warm_sql_pods"),
+			},
+			{
+				// The flag turns on mid-apply; the API reports 50.
+				PreConfig: func() {
+					m.calls = nil
+					m.onShape = func() {
+						m.setFlag(true)
+						m.onShape = nil
+					}
+				},
+				Config: warmPoolHostConfig(clusterName, 100, "warm_sql_pods = 0", ""),
+				Check: resource.ComposeTestCheckFunc(
+					m.expectCalls(shapeWithoutWarm(ptr(int32(100))), warmOnly(0)),
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "host.warm_sql_pods", "0"),
+				),
+			},
+		},
+	})
+}
+
+// TestIntegrationHostClusterCreateWarmSQLPodsNotEnabled verifies that create
+// with the flag off sends the value and fails with the API's message.
+func TestIntegrationHostClusterCreateWarmSQLPodsNotEnabled(t *testing.T) {
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+	clusterName := fmt.Sprintf("%s-host-noflag-%s", tfTestPrefix, GenerateRandomString(3))
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	})()
+
+	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, req *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+			if got := req.Spec.Host.WarmSqlPods; got == nil || *got != 30 {
+				t.Errorf("expected warm_sql_pods 30 in the create request, got %v", got)
+			}
+			return nil, &http.Response{StatusCode: http.StatusForbidden},
+				fmt.Errorf("configuring warm SQL pods is not enabled for this organization")
+		})
+
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config:      warmPoolHostConfig(clusterName, 15, "warm_sql_pods = 30", ""),
+			ExpectError: regexp.MustCompile(`not\s+enabled\s+for\s+this\s+organization`),
+		}},
 	})
 }

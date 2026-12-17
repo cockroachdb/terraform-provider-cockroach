@@ -91,7 +91,9 @@ func TestIntegrationPhysicalReplicationStreamResource(t *testing.T) {
 	s.EXPECT().GetCluster(gomock.Any(), primaryClusterID).Return(&primaryCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), standbyClusterID).Return(&standbyCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), primaryClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), primaryClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), standbyClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), standbyClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	// The stream needs to start REPLICATING and then become COMPLETED.
 	completedReplicationStream := statuslessReplicationStream
@@ -153,7 +155,9 @@ func TestIntegrationPhysicalReplicationStreamDestroyCancelsStream(t *testing.T) 
 	s.EXPECT().GetCluster(gomock.Any(), primaryClusterID).Return(&primaryCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), standbyClusterID).Return(&standbyCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), primaryClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), primaryClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), standbyClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), standbyClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	var canceled bool
 	s.EXPECT().GetPhysicalReplicationStream(gomock.Any(), replicationID).DoAndReturn(
@@ -231,7 +235,9 @@ func TestIntegrationPhysicalReplicationStreamCreateWaitFailureTracksStream(t *te
 	s.EXPECT().GetCluster(gomock.Any(), primaryClusterID).Return(&primaryCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), standbyClusterID).Return(&standbyCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), primaryClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), primaryClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), standbyClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), standbyClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	// A client error ends the create wait at once, standing in for a wait
 	// that times out.
@@ -340,7 +346,9 @@ func TestIntegrationPhysicalReplicationStreamCreateDuringInitialScan(t *testing.
 	s.EXPECT().GetCluster(gomock.Any(), primaryClusterID).Return(&primaryCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), standbyClusterID).Return(&standbyCluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), primaryClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), primaryClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), standbyClusterID).Return(initialBackupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), standbyClusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	// The first poll still sees STARTING, so the wait has to retry.
 	var canceled bool

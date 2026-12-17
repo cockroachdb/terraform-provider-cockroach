@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 1303620219296449523,
-  "now": "2026-12-14T22:38:55Z",
+  "now": "2026-12-17T13:53:26Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -37,14 +37,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-bwin-yggk-23892",
+            "routing_id": "tftest-bwin-yggk-23950",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T22:38:56.170304Z",
+        "created_at": "2026-12-17T13:53:28.255938Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -71,16 +71,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-bwin-yggk-23892.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-bwin-yggk-23950.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:56.510488Z",
+        "updated_at": "2026-12-17T13:53:28.762665Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -98,14 +98,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-bwin-yggk-23892",
+            "routing_id": "tftest-bwin-yggk-23950",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T22:38:56.170304Z",
+        "created_at": "2026-12-17T13:53:28.255938Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -132,19 +132,19 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-bwin-yggk-23892.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-bwin-yggk-23950.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:56.510488Z",
+        "updated_at": "2026-12-17T13:53:28.762665Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 1
     },
     {
       "method": "GET",
@@ -159,14 +159,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-bwin-yggk-23892",
+            "routing_id": "tftest-bwin-yggk-23950",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T22:38:56.170304Z",
+        "created_at": "2026-12-17T13:53:28.255938Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -193,16 +193,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-bwin-yggk-23892.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-bwin-yggk-23950.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:59.461755Z",
+        "updated_at": "2026-12-17T13:53:30.551252Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 2
@@ -223,8 +223,8 @@
       "method": "POST",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows",
       "request_body": {
-        "end_time": "2026-12-24T22:38:55Z",
-        "start_time": "2026-12-22T22:38:55Z"
+        "end_time": "2026-12-27T13:53:26Z",
+        "start_time": "2026-12-25T13:53:26Z"
       },
       "status": 400,
       "content_type": "application/json",
@@ -248,18 +248,18 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-bwin-yggk-23892",
+            "routing_id": "tftest-bwin-yggk-23950",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T22:38:56.170304Z",
+        "created_at": "2026-12-17T13:53:28.255938Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T22:39:02.521991Z",
+        "deleted_at": "2026-12-17T13:53:34.113773Z",
         "egress_private_endpoint_principal": "",
         "egress_traffic_policy": "UNSPECIFIED",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -282,16 +282,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-bwin-yggk-23892.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-bwin-yggk-23950.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-23892.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-23950.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:39:02.522068Z",
+        "updated_at": "2026-12-17T13:53:34.113819Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -325,7 +325,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -335,7 +335,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -364,14 +364,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:39:04.994915Z",
+        "updated_at": "2026-12-17T13:53:37.124950Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -386,7 +386,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -396,7 +396,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -425,17 +425,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:39:04.994915Z",
+        "updated_at": "2026-12-17T13:53:37.124950Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 3
+      "count": 4
     },
     {
       "method": "GET",
@@ -447,7 +447,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -457,7 +457,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -486,17 +486,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:39:09.576799Z",
+        "updated_at": "2026-12-17T13:53:43.648407Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 89
+      "count": 96
     },
     {
       "method": "GET",
@@ -508,7 +508,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -518,7 +518,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -547,14 +547,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:54:33.687950Z",
+        "updated_at": "2026-12-17T14:10:32.591518Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 9
@@ -569,7 +569,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -579,7 +579,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -608,14 +608,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:56:04.991971Z",
+        "updated_at": "2026-12-17T14:12:11.516099Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 2
@@ -630,7 +630,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -640,7 +640,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -669,14 +669,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:56:27.261178Z",
+        "updated_at": "2026-12-17T14:12:28.943214Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 6
@@ -690,6 +690,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 5
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 5
     },
@@ -712,16 +722,16 @@
       "method": "POST",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003/blackout-windows",
       "request_body": {
-        "end_time": "2026-12-24T22:38:55Z",
-        "start_time": "2026-12-22T22:38:55Z"
+        "end_time": "2026-12-27T13:53:26Z",
+        "start_time": "2026-12-25T13:53:26Z"
       },
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000003",
-        "end_time": "2026-12-24T22:38:55Z",
+        "end_time": "2026-12-27T13:53:26Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-22T22:38:55Z"
+        "start_time": "2026-12-25T13:53:26Z"
       },
       "count": 1
     },
@@ -743,9 +753,9 @@
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000003",
-        "end_time": "2026-12-24T22:38:55Z",
+        "end_time": "2026-12-27T13:53:26Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-22T22:38:55Z"
+        "start_time": "2026-12-25T13:53:26Z"
       },
       "count": 2
     },
@@ -753,16 +763,16 @@
       "method": "PATCH",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003/blackout-windows/00000000-0000-4000-8000-000000000004",
       "request_body": {
-        "end_time": "2026-12-24T16:38:55Z",
-        "start_time": "2026-12-23T04:38:55Z"
+        "end_time": "2026-12-27T07:53:26Z",
+        "start_time": "2026-12-25T19:53:26Z"
       },
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000003",
-        "end_time": "2026-12-24T16:38:55Z",
+        "end_time": "2026-12-27T07:53:26Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-23T04:38:55Z"
+        "start_time": "2026-12-25T19:53:26Z"
       },
       "count": 1
     },
@@ -773,9 +783,9 @@
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000003",
-        "end_time": "2026-12-24T16:38:55Z",
+        "end_time": "2026-12-27T07:53:26Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-23T04:38:55Z"
+        "start_time": "2026-12-25T19:53:26Z"
       },
       "count": 3
     },
@@ -786,9 +796,9 @@
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000003",
-        "end_time": "2026-12-24T16:38:55Z",
+        "end_time": "2026-12-27T07:53:26Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-23T04:38:55Z"
+        "start_time": "2026-12-25T19:53:26Z"
       },
       "count": 1
     },
@@ -813,7 +823,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -823,11 +833,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:39:04.802284Z",
+        "created_at": "2026-12-17T13:53:36.962344Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T22:56:48.253955Z",
+        "deleted_at": "2026-12-17T14:12:50.263337Z",
         "egress_private_endpoint_principal": "account-id-2",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000003",
@@ -852,14 +862,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-yggk-377n.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-yggk-379c.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-yggk-377n.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-yggk-379c.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:56:27.261178Z",
+        "updated_at": "2026-12-17T14:12:28.943214Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

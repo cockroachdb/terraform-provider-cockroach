@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 1274144260345899798,
-  "now": "2026-12-14T23:45:11Z",
+  "now": "2026-12-17T13:53:34Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -38,7 +38,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -48,7 +48,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -77,14 +77,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:45:12.402956Z",
+        "updated_at": "2026-12-17T13:53:35.872448Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -99,7 +99,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -109,7 +109,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -138,17 +138,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:45:12.402956Z",
+        "updated_at": "2026-12-17T13:53:35.872448Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 4
     },
     {
       "method": "GET",
@@ -160,7 +160,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -170,7 +170,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -199,17 +199,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:45:15.719872Z",
+        "updated_at": "2026-12-17T13:53:43.931579Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 73
+      "count": 4
     },
     {
       "method": "GET",
@@ -221,7 +221,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -231,7 +231,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -260,14 +260,75 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:57:53.450813Z",
+        "updated_at": "2026-12-17T13:54:25.087524Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 76
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.32",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-17T13:53:35.731802Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-version-deferral-kjxk",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T14:07:38.286137Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 9
@@ -282,7 +343,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -292,7 +353,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -321,17 +382,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:30.394628Z",
+        "updated_at": "2026-12-17T14:09:15.083211Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 1
+      "count": 2
     },
     {
       "method": "GET",
@@ -343,7 +404,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -353,7 +414,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -382,14 +443,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:40.804730Z",
+        "updated_at": "2026-12-17T14:09:33.376979Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 1
@@ -403,6 +464,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 10
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 10
     },
@@ -430,7 +501,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -440,7 +511,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -469,14 +540,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:45.988996Z",
+        "updated_at": "2026-12-17T14:09:43.309755Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 3
@@ -516,7 +587,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -526,7 +597,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -555,14 +626,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:49.654037Z",
+        "updated_at": "2026-12-17T14:09:47.970957Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 3
@@ -602,7 +673,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -612,7 +683,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -641,14 +712,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:53.644560Z",
+        "updated_at": "2026-12-17T14:09:52.375910Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 3
@@ -688,7 +759,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -698,7 +769,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -727,14 +798,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:59:57.442977Z",
+        "updated_at": "2026-12-17T14:09:56.713143Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 3
@@ -774,7 +845,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -784,7 +855,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -813,14 +884,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T00:00:06.844105Z",
+        "updated_at": "2026-12-17T14:10:12.589914Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 2
@@ -846,7 +917,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.31",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -856,11 +927,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:45:12.197352Z",
+        "created_at": "2026-12-17T13:53:35.731802Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-15T00:00:17.577305Z",
+        "deleted_at": "2026-12-17T14:10:17.423984Z",
         "egress_private_endpoint_principal": "account-id-1",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -885,14 +956,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-version-deferral-kjxk-377r.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-version-deferral-kjxk-379b.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-version-deferral-kjxk-377r.cockroachlabs.cloud",
+        "sql_dns": "tftest-version-deferral-kjxk-379b.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T00:00:15.354852Z",
+        "updated_at": "2026-12-17T14:10:16.275590Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

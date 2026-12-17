@@ -142,6 +142,8 @@ func TestIntegrationPrivateEndpointConnectionResource(t *testing.T) {
 				Times(4)
 			s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+				Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 			if !isServerless {
 				s.EXPECT().CreatePrivateEndpointServices(gomock.Any(), clusterID).
 					Return(services, nil, nil)

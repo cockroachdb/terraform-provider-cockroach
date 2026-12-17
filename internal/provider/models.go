@@ -116,6 +116,10 @@ type ClusterBackupConfig struct {
 	FrequencyMinutes types.Int64 `tfsdk:"frequency_minutes"`
 }
 
+type ClusterSecuritySettings struct {
+	TlsPolicy types.String `tfsdk:"tls_policy"`
+}
+
 type UsageLimits struct {
 	RequestUnitLimit       types.Int64 `tfsdk:"request_unit_limit"`
 	StorageMibLimit        types.Int64 `tfsdk:"storage_mib_limit"`
@@ -188,6 +192,7 @@ type CockroachCluster struct {
 	ParentId             types.String             `tfsdk:"parent_id"`
 	DeleteProtection     types.Bool               `tfsdk:"delete_protection"`
 	BackupConfig         types.Object             `tfsdk:"backup_config"`
+	SecuritySettings     types.Object             `tfsdk:"security_settings"`
 	Labels               types.Map                `tfsdk:"labels"`
 	// Timeouts is exposed only on the resource schema; the data-source schema
 	// (cluster_data_source.go) uses CockroachClusterDataSource which omits it.
@@ -219,6 +224,7 @@ type CockroachClusterDataSource struct {
 	ParentId             types.String             `tfsdk:"parent_id"`
 	DeleteProtection     types.Bool               `tfsdk:"delete_protection"`
 	BackupConfig         types.Object             `tfsdk:"backup_config"`
+	SecuritySettings     types.Object             `tfsdk:"security_settings"`
 	Labels               types.Map                `tfsdk:"labels"`
 }
 

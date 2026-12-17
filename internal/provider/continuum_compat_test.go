@@ -780,6 +780,8 @@ func TestIntegrationContinuumEquivalentSwapDedicated(t *testing.T) {
 				Return(&migrated, httpOk, nil)
 			s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+				Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 			s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(&migrated, httpOk, nil)
 
 			resource.Test(t, resource.TestCase{
@@ -974,6 +976,8 @@ func TestIntegrationContinuumDataSourceReportsBothAxes(t *testing.T) {
 	s.EXPECT().GetCluster(compatCtx(false), cluster.Id).Return(&cluster, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), cluster.Id).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), cluster.Id).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               true,
@@ -1067,6 +1071,8 @@ func TestIntegrationContinuumDataSourceReportsClusterNetworkVisibility(t *testin
 	s.EXPECT().GetCluster(compatCtx(false), clusterID).Return(&migrated, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	resource.Test(t, resource.TestCase{
 		IsUnitTest:               true,
@@ -1200,6 +1206,8 @@ func TestIntegrationContinuumVisibilityDiffersBetweenAxes(t *testing.T) {
 	s.EXPECT().GetCluster(compatCtx(false), legacy.Id).Return(&migrated, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), legacy.Id).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), legacy.Id).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), legacy.Id).Return(&legacy, httpOk, nil)
 
 	resource.Test(t, resource.TestCase{
@@ -1301,6 +1309,8 @@ func TestIntegrationContinuumNetworkVisibilityDiagnostic(t *testing.T) {
 		}).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), legacy.Id).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), legacy.Id).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), legacy.Id).Return(&migrated, httpOk, nil)
 
 	config := fmt.Sprintf(`
@@ -1362,6 +1372,8 @@ func TestIntegrationMissionCriticalPublicNodesFromState(t *testing.T) {
 	s.EXPECT().GetCluster(gomock.Any(), cluster.Id).Return(&cluster, httpOk, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), cluster.Id).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), cluster.Id).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), cluster.Id).Return(&cluster, httpOk, nil)
 
 	config := func(visibility string) string {

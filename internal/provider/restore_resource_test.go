@@ -226,6 +226,7 @@ func TestIntegrationDatabaseRestoreResource(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(cluster, nil, nil)
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(cluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).Return(backupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().CreateRestore(gomock.Any(), clusterID, createRestoreReq).Return(restore, nil, nil)
 	// Initial calls return PENDING status (to mimic polling).
 	s.EXPECT().GetRestore(gomock.Any(), clusterID, restoreID).Return(restore, nil, nil).Times(3)
@@ -348,6 +349,7 @@ func TestIntegrationTableRestoreResource(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(cluster, nil, nil)
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(cluster, nil, nil).AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).Return(backupConfig, nil, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().CreateRestore(gomock.Any(), clusterID, createRestoreReq).Return(restore, nil, nil)
 	// Initial calls return PENDING status (to mimic polling).
 	s.EXPECT().GetRestore(gomock.Any(), clusterID, restoreID).Return(restore, nil, nil).Times(3)

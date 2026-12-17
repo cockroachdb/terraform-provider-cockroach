@@ -71,6 +71,8 @@ func setupMockExpectationsForPolicyTransitions(s *mock_client.MockService, clust
 		AnyTimes()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	// Create cluster - this happens first
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).

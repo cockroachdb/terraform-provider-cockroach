@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 3732204743952108876,
-  "now": "2026-12-15T21:37:33Z",
+  "now": "2026-12-17T15:30:22Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -38,7 +38,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -48,7 +48,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -77,14 +77,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:37:35.045299Z",
+        "updated_at": "2026-12-17T15:30:23.939759Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -99,7 +99,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -109,7 +109,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -138,17 +138,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:37:35.045299Z",
+        "updated_at": "2026-12-17T15:30:23.939759Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 3
     },
     {
       "method": "GET",
@@ -160,7 +160,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -170,7 +170,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -199,17 +199,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:37:37.901286Z",
+        "updated_at": "2026-12-17T15:30:28.213156Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 31
+      "count": 29
     },
     {
       "method": "GET",
@@ -221,7 +221,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -231,7 +231,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -259,18 +259,18 @@
             "num_virtual_cpus": 4,
             "primary": false,
             "private_endpoint_dns": "",
-            "s3_vpc_endpoint_id": "vpce-01e78f42310aca61f",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "s3_vpc_endpoint_id": "vpce-0c0702ef0752e54aa",
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:42:42.096177Z",
+        "updated_at": "2026-12-17T15:35:31.163326Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 25
+      "count": 23
     },
     {
       "method": "GET",
@@ -282,7 +282,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -292,7 +292,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -320,15 +320,15 @@
             "num_virtual_cpus": 4,
             "primary": false,
             "private_endpoint_dns": "",
-            "s3_vpc_endpoint_id": "vpce-01e78f42310aca61f",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "s3_vpc_endpoint_id": "vpce-0c0702ef0752e54aa",
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:47:12.613434Z",
+        "updated_at": "2026-12-17T15:39:30.705222Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 6
@@ -346,6 +346,16 @@
       "count": 5
     },
     {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
+      },
+      "count": 5
+    },
+    {
       "method": "DELETE",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
       "status": 200,
@@ -355,7 +365,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "",
         "cloud_provider": "AWS",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 525,
@@ -365,11 +375,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-15T21:37:34.715431Z",
+        "created_at": "2026-12-17T15:30:23.526079Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-15T21:47:21.045539Z",
+        "deleted_at": "2026-12-17T15:39:44.095174Z",
         "egress_private_endpoint_principal": "egress-private-endpoint-principal-1",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -393,15 +403,15 @@
             "num_virtual_cpus": 4,
             "primary": false,
             "private_endpoint_dns": "",
-            "s3_vpc_endpoint_id": "vpce-01e78f42310aca61f",
-            "sql_dns": "tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-aws-vpce-pbk-34b8.aws-us-east-1.cockroachlabs.cloud"
+            "s3_vpc_endpoint_id": "vpce-0c0702ef0752e54aa",
+            "sql_dns": "tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-aws-vpce-pbk-34cb.aws-us-east-1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-aws-vpce-pbk-34b8.cockroachlabs.cloud",
+        "sql_dns": "tftest-aws-vpce-pbk-34cb.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-15T21:47:12.613434Z",
+        "updated_at": "2026-12-17T15:39:30.705222Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

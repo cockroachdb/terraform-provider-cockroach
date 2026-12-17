@@ -130,6 +130,8 @@ func TestIntegrationBlackoutWindowResource(t *testing.T) {
 		Return(advancedCluster, &http.Response{Status: http.StatusText(http.StatusOK)}, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	// Set maintenance window and create blackout window for advanced cluster
 	s.EXPECT().SetMaintenanceWindow(gomock.Any(), advancedClusterID, createdMaintenanceWindowInfo).
@@ -145,6 +147,8 @@ func TestIntegrationBlackoutWindowResource(t *testing.T) {
 
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), advancedClusterID).
 		Return(createdMaintenanceWindowInfo, nil, nil)
@@ -166,6 +170,8 @@ func TestIntegrationBlackoutWindowResource(t *testing.T) {
 
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), advancedClusterID).
 		Return(createdMaintenanceWindowInfo, nil, nil)
@@ -186,6 +192,8 @@ func TestIntegrationBlackoutWindowResource(t *testing.T) {
 
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), advancedClusterID).
 		Return(createdMaintenanceWindowInfo, nil, nil)
@@ -205,6 +213,8 @@ func TestIntegrationBlackoutWindowResource(t *testing.T) {
 
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	s.EXPECT().
 		DeleteBlackoutWindow(gomock.Any(), advancedClusterID, createdWindow.Id).

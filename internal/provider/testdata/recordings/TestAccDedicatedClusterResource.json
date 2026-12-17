@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "seed": 12253088444495188492,
-  "now": "2026-10-21T23:33:22Z",
+  "seed": 12598397888758429621,
+  "now": "2026-12-17T13:53:27Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -12,7 +12,7 @@
       "method": "POST",
       "path": "/api/v1/clusters",
       "request_body": {
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "provider": "GCP",
         "spec": {
           "dedicated": {
@@ -49,7 +49,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -62,7 +62,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -78,14 +78,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:33:22.968552Z",
+        "updated_at": "2026-12-17T13:53:29.364313Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -110,7 +110,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -123,7 +123,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -139,17 +139,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:33:22.968552Z",
+        "updated_at": "2026-12-17T13:53:29.364313Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 3
     },
     {
       "method": "GET",
@@ -171,7 +171,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -184,7 +184,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -200,17 +200,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:33:25.288411Z",
+        "updated_at": "2026-12-17T13:53:34.074251Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 7
+      "count": 5
     },
     {
       "method": "GET",
@@ -232,7 +232,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -245,7 +245,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -261,17 +261,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:34:16.487926Z",
+        "updated_at": "2026-12-17T13:54:15.693559Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 97
+      "count": 95
     },
     {
       "method": "GET",
@@ -293,7 +293,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -306,7 +306,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -322,14 +322,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:51:10.259701Z",
+        "updated_at": "2026-12-17T14:10:51.372633Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 8
@@ -354,7 +354,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -367,7 +367,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -383,17 +383,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:52:32.597843Z",
+        "updated_at": "2026-12-17T14:12:23.184402Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 4
     },
     {
       "method": "GET",
@@ -415,7 +415,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -428,7 +428,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -444,14 +444,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:53:04.185586Z",
+        "updated_at": "2026-12-17T14:13:04.687051Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 2
@@ -465,6 +465,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 23
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 23
     },
@@ -532,7 +542,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -545,7 +555,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -559,16 +569,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:53:04.185586Z",
+        "updated_at": "2026-12-17T14:13:04.687051Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 6
@@ -596,7 +606,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -609,7 +619,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -623,16 +633,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:53:04.185586Z",
+        "updated_at": "2026-12-17T14:13:04.687051Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
       "count": 1
@@ -647,7 +657,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -657,7 +667,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -670,7 +680,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "CRDB_MAJOR_UPGRADE_RUNNING",
         "parent_id": "root",
@@ -684,19 +694,19 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "LOCKED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-21T23:54:26.339666Z",
+        "updated_at": "2026-12-17T14:14:32.524456Z",
         "upgrade_status": "MAJOR_UPGRADE_RUNNING"
       },
-      "count": 46
+      "count": 45
     },
     {
       "method": "GET",
@@ -708,7 +718,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -718,7 +728,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -731,7 +741,68 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
+        "network_visibility": "PUBLIC",
+        "operation_status": "MAINTENANCE_RUNNING",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 450,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 1,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
+        "state": "LOCKED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T14:21:47.250069Z",
+        "upgrade_status": "PENDING_FINALIZATION"
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/16",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.32",
+        "config": {
+          "dedicated": {
+            "disk_iops": 450,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 15
+          }
+        },
+        "created_at": "2026-12-17T13:53:29.227719Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -745,16 +816,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:01:55.657799Z",
+        "updated_at": "2026-12-17T14:22:11.095826Z",
         "upgrade_status": "PENDING_FINALIZATION"
       },
       "count": 4
@@ -782,7 +853,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -792,7 +863,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -805,7 +876,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -819,16 +890,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:01:55.657799Z",
+        "updated_at": "2026-12-17T14:22:11.095826Z",
         "upgrade_status": "PENDING_FINALIZATION"
       },
       "count": 1
@@ -846,7 +917,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -856,7 +927,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -869,7 +940,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -883,16 +954,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:01:55.657799Z",
+        "updated_at": "2026-12-17T14:22:11.095826Z",
         "upgrade_status": "PENDING_FINALIZATION"
       },
       "count": 1
@@ -907,7 +978,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -917,7 +988,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -930,7 +1001,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -944,16 +1015,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:10.866630Z",
+        "updated_at": "2026-12-17T14:22:17.613677Z",
         "upgrade_status": "PENDING_FINALIZATION"
       },
       "count": 6
@@ -982,7 +1053,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -992,7 +1063,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "ENABLED",
@@ -1005,7 +1076,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -1019,17 +1090,17 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:19.460058Z",
-        "upgrade_status": "UPGRADE_AVAILABLE"
+        "updated_at": "2026-12-17T14:22:26.718344Z",
+        "upgrade_status": "PENDING_FINALIZATION"
       },
       "count": 1
     },
@@ -1043,7 +1114,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -1053,7 +1124,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "ENABLED",
@@ -1066,7 +1137,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -1080,19 +1151,80 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:19.460058Z",
+        "updated_at": "2026-12-17T14:22:26.718344Z",
+        "upgrade_status": "PENDING_FINALIZATION"
+      },
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/16",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.32",
+        "config": {
+          "dedicated": {
+            "disk_iops": 450,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 15
+          }
+        },
+        "created_at": "2026-12-17T13:53:29.227719Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "ENABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-dedicated-jov",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 450,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 1,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
+        "state": "CREATED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T14:22:28.696197Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
-      "count": 7
+      "count": 6
     },
     {
       "method": "PATCH",
@@ -1118,7 +1250,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -1128,7 +1260,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -1141,9 +1273,9 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
-        "operation_status": "UNSPECIFIED",
+        "operation_status": "MAINTENANCE_RUNNING",
         "parent_id": "root",
         "plan": "ADVANCED",
         "regions": [
@@ -1155,17 +1287,17 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
-        "state": "CREATED",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
+        "state": "LOCKED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:28.585959Z",
-        "upgrade_status": "UPGRADE_AVAILABLE"
+        "updated_at": "2026-12-17T14:22:37.306398Z",
+        "upgrade_status": "FINALIZED"
       },
       "count": 1
     },
@@ -1179,7 +1311,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -1189,7 +1321,7 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -1202,7 +1334,68 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
+        "network_visibility": "PUBLIC",
+        "operation_status": "MAINTENANCE_RUNNING",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 450,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 1,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
+        "state": "LOCKED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T14:22:37.306398Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/16",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.32",
+        "config": {
+          "dedicated": {
+            "disk_iops": 450,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 15
+          }
+        },
+        "created_at": "2026-12-17T13:53:29.227719Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -1216,19 +1409,80 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:28.585959Z",
+        "updated_at": "2026-12-17T14:22:41.204429Z",
         "upgrade_status": "UPGRADE_AVAILABLE"
       },
-      "count": 5
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-1",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/16",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v25.2.32",
+        "config": {
+          "dedicated": {
+            "disk_iops": 450,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 15
+          }
+        },
+        "created_at": "2026-12-17T13:53:29.227719Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-1",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-dedicated-jov",
+        "network_visibility": "PUBLIC",
+        "operation_status": "MAINTENANCE_RUNNING",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 450,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 1,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
+        "state": "LOCKED",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T14:22:45.322276Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 1
     },
     {
       "method": "DELETE",
@@ -1240,7 +1494,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/16",
         "cloud_provider": "GCP",
-        "cockroach_version": "v25.2.25",
+        "cockroach_version": "v25.2.32",
         "config": {
           "dedicated": {
             "disk_iops": 450,
@@ -1250,11 +1504,11 @@
             "storage_gib": 15
           }
         },
-        "created_at": "2026-10-21T23:33:22.757811Z",
+        "created_at": "2026-12-17T13:53:29.227719Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-10-22T00:02:36.452152Z",
+        "deleted_at": "2026-12-17T14:22:48.448564Z",
         "egress_private_endpoint_principal": "account-id-1",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -1263,7 +1517,7 @@
           "gcp_auth_principal": ""
         },
         "labels": {},
-        "name": "tftest-dedicated-kcg",
+        "name": "tftest-dedicated-jov",
         "network_visibility": "PUBLIC",
         "operation_status": "UNSPECIFIED",
         "parent_id": "root",
@@ -1277,16 +1531,16 @@
             "node_count": 1,
             "num_virtual_cpus": 4,
             "primary": false,
-            "private_endpoint_dns": "private-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "private-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-dedicated-kcg-369v.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-dedicated-jov-379d.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-dedicated-kcg-369v.cockroachlabs.cloud",
+        "sql_dns": "tftest-dedicated-jov-379d.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-10-22T00:02:28.585959Z",
+        "updated_at": "2026-12-17T14:22:48.489983Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

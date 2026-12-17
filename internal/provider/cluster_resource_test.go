@@ -24,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -64,6 +65,10 @@ const (
 	// (heterogeneous) machine types, which require a limited-access feature flag on
 	// the test organization.
 	CockroachHeterogeneousEnabled string = "COCKROACH_HETEROGENEOUS_ENABLED"
+
+	// CockroachTLSPolicyEnabled gates the live cluster TLS policy acceptance
+	// test, which needs a feature flag on the test organization.
+	CockroachTLSPolicyEnabled string = "COCKROACH_TLS_POLICY_ENABLED"
 
 	// cockroachContinuumAPIKey holds an API key for a Cockroach Continuum-enabled
 	// organization. Continuum acceptance tests authenticate with it instead of
@@ -225,6 +230,10 @@ var initialBackupConfig = &client.BackupConfiguration{
 	Enabled:          true,
 	FrequencyMinutes: 60,
 	RetentionDays:    30,
+}
+
+var initialSecuritySettings = &client.ClusterSecuritySettings{
+	TlsPolicy: client.TLSPOLICYTYPE_DEFAULT,
 }
 
 var initialBackupConfigDisabled = &client.BackupConfiguration{
@@ -533,6 +542,748 @@ func checkBackupConfig(
 
 		return nil
 	}
+}
+
+// TestAccClusterWithSecuritySettings is an acceptance test focused only on
+// the security_settings attribute. Setting TLS_1_3_ONLY needs a feature flag on
+// the organization, so a live or record run skips unless
+// COCKROACH_TLS_POLICY_ENABLED is set. A replay needs no flag.
+func TestAccClusterWithSecuritySettings(t *testing.T) {
+	accTestSetup(t)
+	if !replaying() && os.Getenv(CockroachTLSPolicyEnabled) == "" {
+		t.Skipf("%s is not set; skipping cluster TLS policy acceptance test", CockroachTLSPolicyEnabled)
+	}
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	testClusterWithSecuritySettings(t, clusterName, false /* useMock */)
+}
+
+// TestIntegrationClusterWithSecuritySettings is an integration test focused
+// only on the security_settings attribute.
+func TestIntegrationClusterWithSecuritySettings(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	clusterID := uuid.Nil.String()
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	})()
+
+	cluster := securitySettingsTestCluster(clusterName)
+	remote := client.ClusterSecuritySettings{TlsPolicy: client.TLSPOLICYTYPE_TLS_1_3_ONLY}
+
+	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
+	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).DoAndReturn(
+		func(context.Context, string) (*client.ClusterSecuritySettings, *http.Response, error) {
+			settings := remote
+			return &settings, httpOk, nil
+		}).AnyTimes()
+
+	// Step: create with TLS_1_3_ONLY
+	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, req *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+			if got := req.Spec.GetSecuritySettings().TlsPolicy; got == nil || *got != client.TLSPOLICYTYPE_TLS_1_3_ONLY {
+				t.Errorf("expected CreateCluster to request TLS_1_3_ONLY, got %v", got)
+			}
+			return &cluster, nil, nil
+		})
+
+	// Steps: relax to DEFAULT, then tighten back to TLS_1_3_ONLY. Relaxing
+	// patches before UpdateCluster and tightening patches after it, so
+	// UpdateCluster only ever runs while the policy is DEFAULT. Removing the
+	// block in between sends nothing.
+	s.EXPECT().UpdateCluster(gomock.Any(), clusterID, gomock.Any()).DoAndReturn(
+		func(context.Context, string, *client.UpdateClusterSpecification) (*client.Cluster, *http.Response, error) {
+			if remote.TlsPolicy != client.TLSPOLICYTYPE_DEFAULT {
+				t.Errorf("UpdateCluster ran while tls_policy was %s", remote.TlsPolicy)
+			}
+			return &cluster, httpOk, nil
+		}).Times(2)
+	for _, policy := range []client.TLSPolicyType{client.TLSPOLICYTYPE_DEFAULT, client.TLSPOLICYTYPE_TLS_1_3_ONLY} {
+		s.EXPECT().UpdateClusterSecuritySettings(gomock.Any(), clusterID,
+			&client.ClusterSecuritySettingsUpdate{TlsPolicy: ptr(policy)}).DoAndReturn(
+			func(context.Context, string, *client.ClusterSecuritySettingsUpdate) (*client.ClusterSecuritySettings, *http.Response, error) {
+				remote.TlsPolicy = policy
+				return &client.ClusterSecuritySettings{TlsPolicy: policy}, httpOk, nil
+			})
+	}
+
+	s.EXPECT().DeleteCluster(gomock.Any(), clusterID)
+
+	testClusterWithSecuritySettings(t, clusterName, true /* useMock */)
+}
+
+func testClusterWithSecuritySettings(t *testing.T, clusterName string, useMock bool) {
+	const (
+		resourceName   = "cockroach_cluster.test"
+		dataSourceName = "data.cockroach_cluster.test"
+	)
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               useMock,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				PreConfig: func() {
+					traceMessageStep("create with TLS_1_3_ONLY")
+				},
+				Config: getTestClusterWithSecuritySettings(clusterName, "TLS_1_3_ONLY"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "security_settings.tls_policy", "TLS_1_3_ONLY"),
+					resource.TestCheckResourceAttr(dataSourceName, "security_settings.tls_policy", "TLS_1_3_ONLY"),
+				),
+			},
+			{
+				PreConfig: func() {
+					traceMessageStep("relax to DEFAULT")
+				},
+				Config: getTestClusterWithSecuritySettings(clusterName, "DEFAULT"),
+				Check:  resource.TestCheckResourceAttr(resourceName, "security_settings.tls_policy", "DEFAULT"),
+			},
+			{
+				PreConfig: func() {
+					traceMessageStep("remove the block, cluster keeps DEFAULT")
+				},
+				Config: getTestClusterWithSecuritySettings(clusterName, ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: resource.TestCheckResourceAttr(resourceName, "security_settings.tls_policy", "DEFAULT"),
+			},
+			{
+				PreConfig: func() {
+					traceMessageStep("tighten to TLS_1_3_ONLY")
+				},
+				Config: getTestClusterWithSecuritySettings(clusterName, "TLS_1_3_ONLY"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "security_settings.tls_policy", "TLS_1_3_ONLY"),
+					traceEndOfPlan(),
+				),
+			},
+			{
+				PreConfig: func() {
+					traceMessageStep("test import")
+				},
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				// Import has no plan to compare against, so it surfaces the
+				// per-region machine type and vCPU count a real cluster reports.
+				// A cluster sized through the cluster-wide dedicated block leaves
+				// them null. See CC-37253.
+				ImportStateVerifyIgnore: []string{
+					"regions.0.machine_type",
+					"regions.0.num_virtual_cpus",
+				},
+			},
+		},
+	})
+}
+
+// TestIntegrationClusterSecuritySettingsDrift verifies that a TLS policy
+// changed outside Terraform shows up as a diff.
+func TestIntegrationClusterSecuritySettingsDrift(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	clusterID := uuid.Nil.String()
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	})()
+
+	cluster := securitySettingsTestCluster(clusterName)
+	remote := client.ClusterSecuritySettings{TlsPolicy: client.TLSPOLICYTYPE_DEFAULT}
+
+	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&cluster, nil, nil)
+	s.EXPECT().GetCluster(gomock.Any(), clusterID).Return(&cluster, httpOk, nil).AnyTimes()
+	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).DoAndReturn(
+		func(context.Context, string) (*client.ClusterSecuritySettings, *http.Response, error) {
+			settings := remote
+			return &settings, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().DeleteCluster(gomock.Any(), clusterID)
+
+	resource.Test(t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: getTestClusterWithSecuritySettings(clusterName, "DEFAULT"),
+				Check:  resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "DEFAULT"),
+			},
+			{
+				PreConfig: func() {
+					remote.TlsPolicy = client.TLSPOLICYTYPE_TLS_1_3_ONLY
+				},
+				Config:             getTestClusterWithSecuritySettings(clusterName, "DEFAULT"),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
+func TestIntegrationClusterSecuritySettingsConfigValidation(t *testing.T) {
+	if os.Getenv(CockroachAPIKey) == "" {
+		os.Setenv(CockroachAPIKey, "fake")
+	}
+
+	for _, tc := range []struct {
+		name        string
+		config      string
+		expectError *regexp.Regexp
+	}{
+		{
+			name: "serverless",
+			config: `
+resource "cockroach_cluster" "test" {
+    name              = "security-settings-validation"
+    cloud_provider    = "GCP"
+    serverless        = {}
+    regions           = [{ name = "` + testRegion + `" }]
+    security_settings = { tls_policy = "DEFAULT" }
+}
+`,
+			expectError: regexp.MustCompile(`(?s)Invalid Attribute Combination`),
+		},
+		{
+			name: "host",
+			config: `
+resource "cockroach_cluster" "test" {
+    name              = "security-settings-validation"
+    cloud_provider    = "GCP"
+    edition           = "MISSION_CRITICAL"
+    host              = { num_virtual_cpus = 4, storage_gib = 15 }
+    regions           = [{ name = "` + testRegion + `", node_count = 3 }]
+    security_settings = { tls_policy = "DEFAULT" }
+}
+`,
+			expectError: regexp.MustCompile(`(?s)Invalid Attribute Combination`),
+		},
+		{
+			name:        "invalid tls_policy",
+			config:      getTestClusterWithSecuritySettings("security-settings-validation", "TLS_1_2"),
+			expectError: regexp.MustCompile(`(?s)value must be one of`),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			s := mock_client.NewMockService(ctrl)
+			defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+				return s
+			})()
+
+			resource.Test(t, resource.TestCase{
+				IsUnitTest:               true,
+				PreCheck:                 func() { testAccPreCheck(t) },
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{
+					{
+						Config:      tc.config,
+						ExpectError: tc.expectError,
+					},
+				},
+			})
+		})
+	}
+}
+
+// securitySettingsFake serves one dedicated cluster and its security settings
+// from memory, and logs the calls that change them so tests can check order.
+type securitySettingsFake struct {
+	t         *testing.T
+	cluster   client.Cluster
+	policy    client.TLSPolicyType
+	createReq *client.CreateClusterRequest
+	calls     []string
+	// restartPolls is how many GetCluster calls after each PATCH report the
+	// cluster as locked by the rolling restart.
+	restartPolls int
+	lockedPolls  int
+	// failGets makes the next failGets GETs of the security settings fail.
+	failGets  int
+	failPatch bool
+	// failWait makes the polls during the rolling restart fail.
+	failWait bool
+	// restartKeepsState reports the rolling restart only through the operation
+	// status, leaving the cluster's state CREATED.
+	restartKeepsState bool
+}
+
+func newSecuritySettingsFake(
+	t *testing.T, clusterName string, policy client.TLSPolicyType,
+) *securitySettingsFake {
+	if os.Getenv(CockroachAPIKey) == "" {
+		t.Setenv(CockroachAPIKey, "fake")
+	}
+	ctrl := gomock.NewController(t)
+	s := mock_client.NewMockService(ctrl)
+	t.Cleanup(HookGlobal(&NewService, func(c *client.Client) client.Service {
+		return s
+	}))
+
+	f := &securitySettingsFake{t: t, cluster: securitySettingsTestCluster(clusterName), policy: policy}
+	id := f.cluster.Id
+	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, req *client.CreateClusterRequest) (*client.Cluster, *http.Response, error) {
+			f.createReq = req
+			c := f.cluster
+			return &c, httpOk, nil
+		})
+	s.EXPECT().GetCluster(gomock.Any(), id).DoAndReturn(f.getCluster).AnyTimes()
+	s.EXPECT().GetBackupConfiguration(gomock.Any(), id).Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), id).DoAndReturn(
+		func(context.Context, string) (*client.ClusterSecuritySettings, *http.Response, error) {
+			if f.failGets > 0 {
+				f.failGets--
+				return nil, &http.Response{StatusCode: http.StatusInternalServerError}, errors.New("security settings unavailable")
+			}
+			return &client.ClusterSecuritySettings{TlsPolicy: f.policy}, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().UpdateClusterSecuritySettings(gomock.Any(), id, gomock.Any()).DoAndReturn(
+		func(_ context.Context, _ string, req *client.ClusterSecuritySettingsUpdate) (*client.ClusterSecuritySettings, *http.Response, error) {
+			f.calls = append(f.calls, "patch "+string(*req.TlsPolicy))
+			if f.lockedPolls > 0 {
+				t.Errorf("UpdateClusterSecuritySettings ran during a rolling restart")
+			}
+			if f.failPatch {
+				return nil, &http.Response{StatusCode: http.StatusBadRequest}, errors.New("tls policy rejected")
+			}
+			f.policy = *req.TlsPolicy
+			f.lockedPolls = f.restartPolls
+			return &client.ClusterSecuritySettings{TlsPolicy: f.policy}, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().UpdateCluster(gomock.Any(), id, gomock.Any()).DoAndReturn(
+		func(_ context.Context, _ string, spec *client.UpdateClusterSpecification) (*client.Cluster, *http.Response, error) {
+			if f.lockedPolls > 0 {
+				t.Errorf("UpdateCluster ran during a rolling restart")
+			}
+			if spec.CockroachVersion != nil {
+				f.calls = append(f.calls, "upgrade "+*spec.CockroachVersion)
+				f.cluster.CockroachVersion = *spec.CockroachVersion + ".0"
+				f.cluster.UpgradeStatus = client.CLUSTERUPGRADESTATUSTYPE_PENDING_FINALIZATION
+			} else {
+				f.calls = append(f.calls, "update")
+			}
+			c := f.cluster
+			return &c, httpOk, nil
+		}).AnyTimes()
+	s.EXPECT().DeleteCluster(gomock.Any(), id)
+	return f
+}
+
+func (f *securitySettingsFake) getCluster(
+	context.Context, string,
+) (*client.Cluster, *http.Response, error) {
+	c := f.cluster
+	if f.lockedPolls > 0 {
+		f.lockedPolls--
+		if f.failWait {
+			return nil, &http.Response{StatusCode: http.StatusBadRequest}, errors.New("cluster unavailable")
+		}
+		if !f.restartKeepsState {
+			c.State = client.CLUSTERSTATETYPE_LOCKED
+		}
+		c.OperationStatus = client.CLUSTERSTATUSTYPE_SECURITY_SETTINGS_UPDATE_RUNNING
+	}
+	return &c, httpOk, nil
+}
+
+// checkCalls checks the calls that changed the cluster since the last check.
+func (f *securitySettingsFake) checkCalls(want ...string) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		got := f.calls
+		f.calls = nil
+		if !slices.Equal(got, want) {
+			return fmt.Errorf("expected calls %q, got %q", want, got)
+		}
+		return nil
+	}
+}
+
+func (f *securitySettingsFake) test(steps ...resource.TestStep) {
+	resource.Test(f.t, resource.TestCase{
+		IsUnitTest:               true,
+		PreCheck:                 func() { testAccPreCheck(f.t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps:                    steps,
+	})
+}
+
+// TestIntegrationClusterSecuritySettingsCreateWithoutBlock verifies that a
+// dedicated cluster created without a policy, with the block left out or
+// empty, sends none and records the cluster's own.
+func TestIntegrationClusterSecuritySettingsCreateWithoutBlock(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	for name, config := range map[string]string{
+		"block omitted": getTestClusterWithSecuritySettings(clusterName, ""),
+		"empty block":   emptySecuritySettingsConfig(clusterName),
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_DEFAULT)
+			f.test(resource.TestStep{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					func(*terraform.State) error {
+						if f.createReq.Spec.SecuritySettings != nil {
+							return fmt.Errorf("expected no security settings in the create request, got %v",
+								f.createReq.Spec.SecuritySettings)
+						}
+						return nil
+					},
+					resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "DEFAULT"),
+					resource.TestCheckResourceAttr("data.cockroach_cluster.test", "security_settings.tls_policy", "DEFAULT"),
+					f.checkCalls(),
+				),
+			})
+		})
+	}
+}
+
+// emptySecuritySettingsConfig is the test cluster with security_settings = {}.
+func emptySecuritySettingsConfig(clusterName string) string {
+	return strings.Replace(getTestClusterWithSecuritySettings(clusterName, "DEFAULT"),
+		`security_settings = { tls_policy = "DEFAULT" }`, `security_settings = {}`, 1)
+}
+
+// TestIntegrationClusterSecuritySettingsWaitsForRestart verifies that each
+// policy change waits out the rolling restart it starts before moving on.
+func TestIntegrationClusterSecuritySettingsWaitsForRestart(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	for name, keepsState := range map[string]bool{
+		"cluster locked":            false,
+		"only the operation status": true,
+	} {
+		t.Run(name, func(t *testing.T) {
+			testSecuritySettingsWaitsForRestart(t, clusterName, keepsState)
+		})
+	}
+}
+
+func testSecuritySettingsWaitsForRestart(t *testing.T, clusterName string, restartKeepsState bool) {
+	f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_TLS_1_3_ONLY)
+	f.restartPolls = 3
+	f.restartKeepsState = restartKeepsState
+	restartDone := func(*terraform.State) error {
+		if f.lockedPolls != 0 {
+			return fmt.Errorf("apply finished with %d restart polls left", f.lockedPolls)
+		}
+		return nil
+	}
+	f.test(
+		resource.TestStep{
+			Config: getTestClusterWithSecuritySettings(clusterName, "TLS_1_3_ONLY"),
+			Check:  f.checkCalls(),
+		},
+		// The fake fails the test if UpdateCluster runs before the restart ends.
+		resource.TestStep{
+			Config: getTestClusterWithSecuritySettings(clusterName, "DEFAULT"),
+			Check: resource.ComposeTestCheckFunc(
+				f.checkCalls("patch DEFAULT", "update"),
+				restartDone,
+			),
+		},
+		resource.TestStep{
+			Config: getTestClusterWithSecuritySettings(clusterName, "TLS_1_3_ONLY"),
+			Check: resource.ComposeTestCheckFunc(
+				f.checkCalls("update", "patch TLS_1_3_ONLY"),
+				restartDone,
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "state", string(client.CLUSTERSTATETYPE_CREATED)),
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "TLS_1_3_ONLY"),
+			),
+		},
+	)
+}
+
+// TestIntegrationClusterSecuritySettingsWithVersionChange verifies how a
+// policy change combines with a version change: relaxing in the same apply
+// goes before the version change, and tightening is refused at plan time
+// with a version change or while an upgrade awaits finalization.
+func TestIntegrationClusterSecuritySettingsWithVersionChange(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_TLS_1_3_ONLY)
+	f.cluster.CockroachVersion = latestClusterPatchVersion
+	refused := regexp.MustCompile(`Cannot set TLS_1_3_ONLY during a major version upgrade`)
+	f.test(
+		resource.TestStep{
+			Config: getTestClusterWithVersionAndSecuritySettings(clusterName, latestClusterMajorVersion, "TLS_1_3_ONLY"),
+			Check:  f.checkCalls(),
+		},
+		resource.TestStep{
+			Config: getTestClusterWithVersionAndSecuritySettings(clusterName, minSupportedClusterMajorVersion, "DEFAULT"),
+			Check: resource.ComposeTestCheckFunc(
+				f.checkCalls("patch DEFAULT", "upgrade "+minSupportedClusterMajorVersion, "update"),
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "cockroach_version", minSupportedClusterMajorVersion),
+			),
+		},
+		resource.TestStep{
+			PreConfig:   func() { f.cluster.UpgradeStatus = client.CLUSTERUPGRADESTATUSTYPE_FINALIZED },
+			Config:      getTestClusterWithVersionAndSecuritySettings(clusterName, latestClusterMajorVersion, "TLS_1_3_ONLY"),
+			ExpectError: refused,
+		},
+		// A version that is unknown at plan time may be a change, so it is
+		// refused too, even though it would resolve to the current version.
+		resource.TestStep{
+			Config: strings.Replace(
+				getTestClusterWithVersionAndSecuritySettings(clusterName, minSupportedClusterMajorVersion, "TLS_1_3_ONLY"),
+				fmt.Sprintf(`cockroach_version = "%s"`, minSupportedClusterMajorVersion),
+				"cockroach_version = terraform_data.version.output", 1) + fmt.Sprintf(`
+resource "terraform_data" "version" {
+    input = "%s"
+}
+`, minSupportedClusterMajorVersion),
+			ExpectError: refused,
+		},
+		resource.TestStep{
+			Config: getTestClusterWithVersionAndSecuritySettings(clusterName, latestClusterMajorVersion, "DEFAULT"),
+			Check: resource.ComposeTestCheckFunc(
+				f.checkCalls("upgrade "+latestClusterMajorVersion, "update"),
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "upgrade_status",
+					string(client.CLUSTERUPGRADESTATUSTYPE_PENDING_FINALIZATION)),
+			),
+		},
+		resource.TestStep{
+			Config:      getTestClusterWithVersionAndSecuritySettings(clusterName, latestClusterMajorVersion, "TLS_1_3_ONLY"),
+			ExpectError: refused,
+		},
+		resource.TestStep{
+			PreConfig: func() { f.cluster.UpgradeStatus = client.CLUSTERUPGRADESTATUSTYPE_FINALIZED },
+			Config:    getTestClusterWithVersionAndSecuritySettings(clusterName, latestClusterMajorVersion, "TLS_1_3_ONLY"),
+			Check: resource.ComposeTestCheckFunc(
+				f.checkCalls("update", "patch TLS_1_3_ONLY"),
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "TLS_1_3_ONLY"),
+			),
+		},
+	)
+}
+
+// TestIntegrationClusterSecuritySettingsMissionCritical verifies that a
+// Mission Critical dedicated cluster in a Continuum organization, configured
+// through edition rather than plan, sets and changes its TLS policy.
+func TestIntegrationClusterSecuritySettingsMissionCritical(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-mc-%s", tfTestPrefix, GenerateRandomString(3))
+	f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_TLS_1_3_ONLY)
+	f.cluster = editionCluster(clusterName, client.EDITIONTYPE_MISSION_CRITICAL)
+	config := func(tlsPolicy string) string {
+		securitySettings := ""
+		if tlsPolicy != "" {
+			securitySettings = fmt.Sprintf(`security_settings = { tls_policy = "%s" }`, tlsPolicy)
+		}
+		return fmt.Sprintf(`
+resource "cockroach_cluster" "test" {
+    name           = "%s"
+    cloud_provider = "GCP"
+    edition        = "MISSION_CRITICAL"
+    dedicated = {
+        machine_type = "n2-standard-2"
+        storage_gib  = 15
+    }
+    regions = [{
+        name       = "%s"
+        node_count = 1
+    }]
+    %s
+}
+`, clusterName, testRegion, securitySettings)
+	}
+	f.test(
+		resource.TestStep{
+			Config: config("TLS_1_3_ONLY"),
+			Check: resource.ComposeTestCheckFunc(
+				func(*terraform.State) error {
+					if got := f.createReq.Spec.GetSecuritySettings().TlsPolicy; got == nil || *got != client.TLSPOLICYTYPE_TLS_1_3_ONLY {
+						return fmt.Errorf("expected CreateCluster to request TLS_1_3_ONLY, got %v", got)
+					}
+					return nil
+				},
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "edition", "MISSION_CRITICAL"),
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "TLS_1_3_ONLY"),
+				f.checkCalls(),
+			),
+		},
+		resource.TestStep{
+			Config: config("DEFAULT"),
+			Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "DEFAULT"),
+				f.checkCalls("patch DEFAULT", "update"),
+			),
+		},
+		resource.TestStep{
+			Config: config(""),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		},
+	)
+}
+
+// TestIntegrationClusterSecuritySettingsAPIErrors verifies that failed calls to
+// the security settings API fail the operation with the API's message.
+func TestIntegrationClusterSecuritySettingsAPIErrors(t *testing.T) {
+	clusterName := fmt.Sprintf("%s-dedicated-%s", tfTestPrefix, GenerateRandomString(3))
+	defaultConfig := getTestClusterWithSecuritySettings(clusterName, "DEFAULT")
+	strictConfig := getTestClusterWithSecuritySettings(clusterName, "TLS_1_3_ONLY")
+
+	// A failed read after create only warns, so the new cluster isn't tainted
+	// and replaced: the next plan is empty and CreateCluster, which the fake
+	// expects once, isn't called again.
+	for name, config := range map[string]string{
+		"get fails after create":                  defaultConfig,
+		"get fails after create without a block":  getTestClusterWithSecuritySettings(clusterName, ""),
+		"get fails after create with empty block": emptySecuritySettingsConfig(clusterName),
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_DEFAULT)
+			f.failGets = 1
+			f.test(
+				resource.TestStep{Config: config},
+				resource.TestStep{
+					Config: config,
+					ConfigPlanChecks: resource.ConfigPlanChecks{
+						PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+					},
+					Check: resource.TestCheckResourceAttr("cockroach_cluster.test", "security_settings.tls_policy", "DEFAULT"),
+				},
+			)
+		})
+	}
+
+	t.Run("get fails on refresh", func(t *testing.T) {
+		f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_DEFAULT)
+		f.test(
+			resource.TestStep{Config: defaultConfig},
+			resource.TestStep{
+				PreConfig:   func() { f.failGets = 1 },
+				Config:      defaultConfig,
+				ExpectError: regexp.MustCompile(`Could not get security settings: security settings unavailable`),
+			},
+		)
+	})
+
+	t.Run("patch fails", func(t *testing.T) {
+		f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_DEFAULT)
+		f.test(
+			resource.TestStep{Config: defaultConfig},
+			resource.TestStep{
+				PreConfig:   func() { f.failPatch = true },
+				Config:      strictConfig,
+				ExpectError: regexp.MustCompile(`Error updating security settings`),
+			},
+		)
+	})
+
+	t.Run("restart fails", func(t *testing.T) {
+		f := newSecuritySettingsFake(t, clusterName, client.TLSPOLICYTYPE_DEFAULT)
+		f.restartPolls = 1
+		f.failWait = true
+		f.test(
+			resource.TestStep{Config: defaultConfig},
+			resource.TestStep{
+				Config:      strictConfig,
+				ExpectError: regexp.MustCompile(`Security settings update failed`),
+			},
+		)
+	})
+
+	t.Run("data source get fails", func(t *testing.T) {
+		if os.Getenv(CockroachAPIKey) == "" {
+			os.Setenv(CockroachAPIKey, "fake")
+		}
+		ctrl := gomock.NewController(t)
+		s := mock_client.NewMockService(ctrl)
+		defer HookGlobal(&NewService, func(c *client.Client) client.Service {
+			return s
+		})()
+		cluster := securitySettingsTestCluster(clusterName)
+		s.EXPECT().GetCluster(gomock.Any(), cluster.Id).Return(&cluster, httpOk, nil).AnyTimes()
+		s.EXPECT().GetBackupConfiguration(gomock.Any(), cluster.Id).Return(initialBackupConfig, httpOk, nil).AnyTimes()
+		s.EXPECT().GetClusterSecuritySettings(gomock.Any(), cluster.Id).Return(
+			nil, &http.Response{StatusCode: http.StatusInternalServerError}, errors.New("security settings unavailable"))
+
+		resource.Test(t, resource.TestCase{
+			IsUnitTest:               true,
+			PreCheck:                 func() { testAccPreCheck(t) },
+			ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+			Steps: []resource.TestStep{{
+				Config:      fmt.Sprintf(`data "cockroach_cluster" "test" { id = "%s" }`, cluster.Id),
+				ExpectError: regexp.MustCompile(`Could not get security settings: security settings unavailable`),
+			}},
+		})
+	})
+}
+
+func securitySettingsTestCluster(clusterName string) client.Cluster {
+	return client.Cluster{
+		Id:               uuid.Nil.String(),
+		Name:             clusterName,
+		CockroachVersion: latestClusterPatchVersion,
+		Plan:             ptr(client.PLANTYPE_ADVANCED),
+		CloudProvider:    client.CLOUDPROVIDERTYPE_GCP,
+		State:            client.CLUSTERSTATETYPE_CREATED,
+		Config: client.ClusterConfig{
+			Dedicated: &client.DedicatedHardwareConfig{
+				NumVirtualCpus: 4,
+				StorageGib:     15,
+				MemoryGib:      8,
+			},
+		},
+		Regions: []client.Region{
+			{
+				Name:      testRegion,
+				NodeCount: 1,
+			},
+		},
+	}
+}
+
+// getTestClusterWithSecuritySettings omits cockroach_version so the cluster
+// gets the latest version, which supports TLS_1_3_ONLY. An empty tlsPolicy
+// omits the security_settings block.
+func getTestClusterWithSecuritySettings(clusterName, tlsPolicy string) string {
+	return getTestClusterWithVersionAndSecuritySettings(clusterName, "", tlsPolicy)
+}
+
+// getTestClusterWithVersionAndSecuritySettings omits cockroach_version when
+// version is empty, and the security_settings block when tlsPolicy is empty.
+func getTestClusterWithVersionAndSecuritySettings(clusterName, version, tlsPolicy string) string {
+	securitySettings := ""
+	if tlsPolicy != "" {
+		securitySettings = fmt.Sprintf(`security_settings = { tls_policy = "%s" }`, tlsPolicy)
+	}
+	cockroachVersion := ""
+	if version != "" {
+		cockroachVersion = fmt.Sprintf(`cockroach_version = "%s"`, version)
+	}
+	return fmt.Sprintf(`
+resource "cockroach_cluster" "test" {
+    name           = "%s"
+    cloud_provider = "GCP"
+    %s
+    dedicated = {
+        storage_gib      = 15
+        num_virtual_cpus = 4
+    }
+    regions = [{
+        name       = "%s"
+        node_count = 1
+    }]
+    %s
+}
+
+data "cockroach_cluster" "test" {
+    id = cockroach_cluster.test.id
+}
+`, clusterName, cockroachVersion, testRegion, securitySettings)
 }
 
 var notFoundResourceId = "00000000-0000-0000-0000-000000000002"
@@ -1470,6 +2221,12 @@ func TestIntegrationServerlessClusterResource(t *testing.T) {
 				}).AnyTimes()
 			s.EXPECT().GetBackupConfiguration(gomock.Any(), c.initialCluster.Id).
 				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			// Only a dedicated cluster has security settings to read. With no
+			// expectation, a read for a serverless one fails the test.
+			if c.initialCluster.Config.Dedicated != nil {
+				s.EXPECT().GetClusterSecuritySettings(gomock.Any(), c.initialCluster.Id).
+					Return(initialSecuritySettings, httpOk, nil).AnyTimes()
+			}
 
 			var steps []resource.TestStep
 			createStep := c.createStep()
@@ -1989,6 +2746,8 @@ func TestIntegrationDedicatedClusterResource(t *testing.T) {
 	// to be called AnyTimes for simplicity.
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		Return(&initialCluster, httpOk, nil).Times(7)
 
@@ -2146,6 +2905,8 @@ func TestIntegrationDedicatedClusterMachineTypeMigration(t *testing.T) {
 			Return(&migratedCluster, nil, nil)
 		s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 			Return(initialBackupConfig, httpOk, nil).AnyTimes()
+		s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+			Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 		s.EXPECT().GetCluster(gomock.Any(), clusterID).
 			Return(&migratedCluster, httpOk, nil).AnyTimes()
 		s.EXPECT().UpdateCluster(gomock.Any(), clusterID, gomock.Any()).
@@ -2220,7 +2981,7 @@ resource "cockroach_cluster" "test" {
 			},
 		}
 		var state CockroachCluster
-		diags := loadClusterToTerraformState(ctx, &migratedCluster, nil, &state, plan)
+		diags := loadClusterToTerraformState(ctx, &migratedCluster, nil, nil, &state, plan)
 
 		require.False(t, diags.HasError(), "expected no errors, got: %v", diags.Errors())
 		require.True(t, diags.WarningsCount() > 0, "expected a warning diagnostic for machine type drift")
@@ -2280,6 +3041,8 @@ resource "cockroach_cluster" "test" {
 			Return(&differentVCPUCluster, nil, nil)
 		s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 			Return(initialBackupConfig, httpOk, nil).AnyTimes()
+		s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+			Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 		s.EXPECT().GetCluster(gomock.Any(), clusterID).
 			Return(&differentVCPUCluster, httpOk, nil).AnyTimes()
 		s.EXPECT().DeleteCluster(gomock.Any(), clusterID).
@@ -2405,6 +3168,8 @@ func TestIntegrationDedicatedAWSClusterS3VpcEndpointId(t *testing.T) {
 		Return(&cluster, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		Return(&cluster, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), clusterID)
@@ -2497,6 +3262,8 @@ func TestIntegrationDedicatedClusterBYOC(t *testing.T) {
 	)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		Return(&initialCluster, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), clusterID)
@@ -2753,6 +3520,8 @@ func TestIntegrationDedicatedClusterPerRegionMachineType(t *testing.T) {
 	)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		Return(&cluster, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
@@ -2855,6 +3624,8 @@ func TestIntegrationDedicatedClusterHeterogeneousToHomogeneous(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&heteroCluster, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		DoAndReturn(func(context.Context, string) (*client.Cluster, *http.Response, error) {
 			c := current
@@ -2980,6 +3751,8 @@ func TestIntegrationDedicatedClusterPerRegionUnknownValue(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&cluster, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).
 		Return(&cluster, httpOk, nil).AnyTimes()
 	s.EXPECT().DeleteCluster(gomock.Any(), clusterID).Return(nil, httpOk, nil)
@@ -3163,6 +3936,8 @@ func TestIntegrationDedicatedClusterPerRegionToClusterWide(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&heteroCluster, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -3284,6 +4059,8 @@ func TestIntegrationDedicatedClusterPerRegionResize(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&hetero, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -3410,6 +4187,8 @@ func TestIntegrationDedicatedClusterPerRegionRemove(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&base, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -3516,6 +4295,8 @@ func TestIntegrationDedicatedClusterClusterWideResize(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&small, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -3618,6 +4399,8 @@ func TestIntegrationDedicatedClusterHeterogeneousWithCMEKRegion(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(&base, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -5181,6 +5964,8 @@ func TestIntegrationClusterLabelOnlyPlanNoise(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(before, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -5405,6 +6190,8 @@ func TestIntegrationDedicatedClusterStorageResizeDiskIops(t *testing.T) {
 	s.EXPECT().CreateCluster(gomock.Any(), gomock.Any()).Return(before, nil, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().GetCluster(gomock.Any(), clusterID).DoAndReturn(
 		func(_ context.Context, _ string) (*client.Cluster, *http.Response, error) {
 			return current, httpOk, nil
@@ -5479,7 +6266,7 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 		cluster.Edition = &edition
 
 		var state CockroachCluster
-		diags := loadClusterToTerraformState(ctx, &cluster, nil, &state, nil)
+		diags := loadClusterToTerraformState(ctx, &cluster, nil, nil, &state, nil)
 		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
 		require.Equal(t, string(client.EDITIONTYPE_STANDARD), state.Edition.ValueString())
 		require.True(t, state.Plan.IsNull(), "plan should be null when edition is reported")
@@ -5490,7 +6277,7 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 		cluster.Plan = ptr(client.PLANTYPE_ADVANCED)
 
 		var state CockroachCluster
-		diags := loadClusterToTerraformState(ctx, &cluster, nil, &state, nil)
+		diags := loadClusterToTerraformState(ctx, &cluster, nil, nil, &state, nil)
 		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
 		require.Equal(t, string(client.PLANTYPE_ADVANCED), state.Plan.ValueString())
 		require.True(t, state.Edition.IsNull(), "edition should be null when plan is reported")
@@ -5800,7 +6587,7 @@ func TestLoadClusterToTerraformStateHost(t *testing.T) {
 
 	t.Run("populates the host block", func(t *testing.T) {
 		var state CockroachCluster
-		diags := loadClusterToTerraformState(ctx, &cluster, nil, &state, nil)
+		diags := loadClusterToTerraformState(ctx, &cluster, nil, nil, &state, nil)
 		require.False(t, diags.HasError(), "unexpected errors: %v", diags.Errors())
 		require.Nil(t, state.DedicatedConfig)
 		require.NotNil(t, state.HostConfig)
@@ -6222,6 +7009,15 @@ func TestIntegrationClusterEditionRoundTrip(t *testing.T) {
 				})
 			s.EXPECT().GetCluster(gomock.Any(), cluster.Id).Return(&cluster, httpOk, nil).AnyTimes()
 			s.EXPECT().GetBackupConfiguration(gomock.Any(), cluster.Id).Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			// Only a dedicated cluster has security settings. Any read for the
+			// serverless one fails the test, since it has no expectation.
+			settingsPlan := plancheck.ExpectKnownValue(serverlessResourceName,
+				tfjsonpath.New("security_settings"), knownvalue.Null())
+			if cluster.Config.Dedicated != nil {
+				s.EXPECT().GetClusterSecuritySettings(gomock.Any(), cluster.Id).
+					Return(initialSecuritySettings, httpOk, nil).MinTimes(1)
+				settingsPlan = plancheck.ExpectUnknownValue(serverlessResourceName, tfjsonpath.New("security_settings"))
+			}
 			s.EXPECT().DeleteCluster(gomock.Any(), cluster.Id).Return(&cluster, httpOk, nil).AnyTimes()
 
 			resource.Test(t, resource.TestCase{
@@ -6231,6 +7027,9 @@ func TestIntegrationClusterEditionRoundTrip(t *testing.T) {
 				Steps: []resource.TestStep{
 					{
 						Config: editionClusterConfig(clusterName, edition),
+						ConfigPlanChecks: resource.ConfigPlanChecks{
+							PreApply: []plancheck.PlanCheck{settingsPlan},
+						},
 						Check: resource.ComposeTestCheckFunc(
 							resource.TestCheckResourceAttr(serverlessResourceName, "edition", string(edition)),
 							resource.TestCheckNoResourceAttr(serverlessResourceName, "plan"),

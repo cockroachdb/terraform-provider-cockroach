@@ -86,6 +86,14 @@ var AllowedEditionTypeEnumValueStrings = func() []string {
 	return vals
 }()
 
+var AllowedTLSPolicyTypeEnumValueStrings = func() []string {
+	var vals []string
+	for i := range client.AllowedTLSPolicyTypeEnumValues {
+		vals = append(vals, string(client.AllowedTLSPolicyTypeEnumValues[i]))
+	}
+	return vals
+}()
+
 var regionSchema = schema.NestedAttributeObject{
 	Attributes: map[string]schema.Attribute{
 		"name": schema.StringAttribute{
@@ -558,6 +566,40 @@ func (r *clusterResource) Schema(
 					},
 				},
 			},
+			"security_settings": schema.SingleNestedAttribute{
+				Computed: true,
+				Optional: true,
+				MarkdownDescription: "The security settings of the cluster. Only supported on Advanced and Mission Critical " +
+					"(dedicated) clusters; null for Standard, Basic and host clusters. Removing this block leaves " +
+					"the cluster's current settings unchanged.",
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.UseStateForUnknown(),
+				},
+				Attributes: map[string]schema.Attribute{
+					// Optional+Computed rather than Required: Terraform proposes a
+					// null Required nested value once the block is removed, which
+					// would defeat UseStateForUnknown on the block.
+					"tls_policy": schema.StringAttribute{
+						Optional: true,
+						Computed: true,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
+						Validators: []validator.String{
+							stringvalidator.OneOf(AllowedTLSPolicyTypeEnumValueStrings...),
+						},
+						MarkdownDescription: "The TLS policy for SQL, RPC and HTTP connections to the cluster. " +
+							"Changing it performs a rolling restart of every node. `TLS_1_3_ONLY` requires a " +
+							"CockroachDB version that supports it and refuses connections that don't use TLS 1.3. " +
+							"Setting `TLS_1_3_ONLY` is refused at plan time in the same apply as a " +
+							"`cockroach_version` change or while a major version upgrade awaits finalization: " +
+							"finalize the upgrade first, for example with `cockroach_finalize_version_upgrade`, " +
+							"then set the policy in a later apply. To move a `TLS_1_3_ONLY` cluster to a version that doesn't " +
+							"support it, set `DEFAULT` in the same apply; it is applied before the version change. " +
+							"Allowed values are:" + formatEnumMarkdownList(client.AllowedTLSPolicyTypeEnumValues),
+					},
+				},
+			},
 			"labels": schema.MapAttribute{
 				Computed:    true,
 				Optional:    true,
@@ -618,6 +660,15 @@ func (r *clusterResource) ConfigValidators(_ context.Context) []resource.ConfigV
 		resourcevalidator.Conflicting(
 			path.MatchRoot("host"),
 			path.MatchRoot("plan"),
+		),
+		// Security settings are only supported on dedicated clusters.
+		resourcevalidator.Conflicting(
+			path.MatchRoot("serverless"),
+			path.MatchRoot("security_settings"),
+		),
+		resourcevalidator.Conflicting(
+			path.MatchRoot("host"),
+			path.MatchRoot("security_settings"),
 		),
 		// BYOC is not supported on serverless clusters.
 		resourcevalidator.Conflicting(
@@ -1070,6 +1121,17 @@ func (r *clusterResource) Create(
 	}
 	clusterSpec.SetDeleteProtection(deleteProtection)
 
+	tlsPolicy, diags := securitySettingsTLSPolicy(ctx, plan.SecuritySettings)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if IsKnown(tlsPolicy) {
+		clusterSpec.SetSecuritySettings(client.ClusterSecuritySettingsUpdate{
+			TlsPolicy: ptr(client.TLSPolicyType(tlsPolicy.ValueString())),
+		})
+	}
+
 	clusterReq := client.NewCreateClusterRequest(plan.Name.ValueString(), client.CloudProviderType(plan.CloudProvider.ValueString()), *clusterSpec)
 	traceAPICall("CreateCluster")
 	clusterObj, _, err := r.provider.service.CreateCluster(ctx, clusterReq)
@@ -1106,9 +1168,10 @@ func (r *clusterResource) Create(
 
 	// Persist the cluster in the state before we lookup the backup
 	// configuration so it will be there no matter what in case of failure.
-	// The backup configuration can be synced in a later apply if need be.
+	// A failed backup configuration call still fails the create, which taints
+	// the cluster.
 	var newState CockroachCluster
-	diags = loadClusterToTerraformState(ctx, clusterObj, nil, &newState, &plan)
+	diags = loadClusterToTerraformState(ctx, clusterObj, nil, nil, &newState, &plan)
 	resp.Diagnostics.Append(diags...)
 	continuumKeepPlannedEdition(&newState, &plan)
 	// Timeouts is a config-only attribute the API doesn't echo back; carry the
@@ -1170,8 +1233,28 @@ func (r *clusterResource) Create(
 		}
 	}
 
-	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, &newState, &plan)
+	securitySettings, diags := getClusterSecuritySettings(ctx, r.provider.service, clusterObj)
+	settingsReadFailed := diags.HasError()
+	if settingsReadFailed {
+		// An error would make Terraform taint the new cluster and replace it on
+		// the next apply, so warn instead. The create request carried any
+		// planned policy, and the next refresh reads the real one.
+		resp.Diagnostics.AddWarning("Could not read security settings",
+			diags.Errors()[0].Detail()+" The cluster was created; the next refresh reads its security settings.")
+		securitySettings = nil
+		if planTLSPolicy, _ := securitySettingsTLSPolicy(ctx, plan.SecuritySettings); IsKnown(planTLSPolicy) {
+			securitySettings = &client.ClusterSecuritySettings{TlsPolicy: client.TLSPolicyType(planTLSPolicy.ValueString())}
+		}
+	}
+
+	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, securitySettings, &newState, &plan)
 	resp.Diagnostics.Append(diags...)
+	// A configured block with no policy (security_settings = {}) plans a known
+	// object, so after a failed read it records the object with a null policy.
+	if settingsReadFailed && securitySettings == nil && IsKnown(plan.SecuritySettings) {
+		newState.SecuritySettings = types.ObjectValueMust(securitySettingsElementTypes,
+			map[string]attr.Value{"tls_policy": types.StringNull()})
+	}
 	continuumKeepPlannedEdition(&newState, &plan)
 	newState.Timeouts = plan.Timeouts
 	diags = resp.State.Set(ctx, newState)
@@ -1242,10 +1325,16 @@ func (r *clusterResource) Read(
 		return
 	}
 
+	securitySettings, diags := getClusterSecuritySettings(ctx, r.provider.service, clusterObj)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// We actually want to use the current state as the plan here, since we're
 	// trying to see if it changed.
 	var newState CockroachCluster
-	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, &newState, &state)
+	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, securitySettings, &newState, &state)
 	resp.Diagnostics.Append(diags...)
 	if continuumCompatApplied(httpResp) {
 		continuumSynthesizeEdition(&newState)
@@ -1337,6 +1426,16 @@ func (r *clusterResource) ModifyPlan(
 			"Mission Critical clusters use private IP addresses. Omit private_network_visibility or set it to true.")
 	}
 
+	// Only dedicated clusters have security settings, so don't plan an unknown
+	// value for the others that always reads back null. Above the state check
+	// so a cluster being created is covered too.
+	var planned *CockroachCluster
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &planned)...)
+	if planned != nil && planned.DedicatedConfig == nil && planned.SecuritySettings.IsUnknown() {
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("security_settings"),
+			types.ObjectNull(securitySettingsElementTypes))...)
+	}
+
 	if state == nil {
 		return
 	}
@@ -1356,14 +1455,26 @@ func (r *clusterResource) ModifyPlan(
 		}
 	}
 
+	// The response plan, not the request's, so it keeps the change above.
 	var plan *CockroachCluster
-	diags = req.Plan.Get(ctx, &plan)
+	diags = resp.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	if plan != nil {
+		// The server refuses TLS_1_3_ONLY while a major upgrade awaits
+		// finalization, so refuse it here rather than after the upgrade has run.
+		if tlsPolicyTighteningDuringUpgrade(ctx, plan, state) {
+			resp.Diagnostics.AddAttributeError(path.Root("security_settings").AtName("tls_policy"),
+				"Cannot set TLS_1_3_ONLY during a major version upgrade",
+				"TLS_1_3_ONLY can't be set in the same apply as a cockroach_version change, or while "+
+					"a major version upgrade awaits finalization. Apply the version change and finalize "+
+					"it, for example with cockroach_finalize_version_upgrade, then set tls_policy in a "+
+					"later apply. Finalizing in the same apply doesn't help, even with depends_on, since "+
+					"the check uses the upgrade status from before the apply.")
+		}
 		if plan.Name != state.Name {
 			resp.Diagnostics.AddError("Cannot update cluster name",
 				"To prevent accidental deletion of data, renaming clusters isn't allowed. "+
@@ -1577,6 +1688,37 @@ func (r *clusterResource) Update(
 	waitForClusterLock(ctx, state, r.provider.service, updateTimeout, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	planTLSPolicy, diags := securitySettingsTLSPolicy(ctx, plan.SecuritySettings)
+	resp.Diagnostics.Append(diags...)
+	stateTLSPolicy, diags := securitySettingsTLSPolicy(ctx, state.SecuritySettings)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	// desired is the TLS policy the plan asks for, empty when the plan leaves
+	// it unknown. securitySettings is what the cluster reports once set.
+	var desired client.TLSPolicyType
+	if IsKnown(planTLSPolicy) {
+		desired = client.TLSPolicyType(planTLSPolicy.ValueString())
+	}
+	tlsPolicyChanged := desired != "" && !planTLSPolicy.Equal(stateTLSPolicy)
+	// Only TLS_1_3_ONLY restricts what DEFAULT accepts, so any other value is
+	// applied as a relaxation.
+	tighteningTLS := tlsPolicyChanged && desired == client.TLSPOLICYTYPE_TLS_1_3_ONLY
+	var securitySettings *client.ClusterSecuritySettings
+
+	// Relaxing the TLS policy goes first, so it can't block a version change
+	// to a CockroachDB version that doesn't support TLS_1_3_ONLY.
+	if tlsPolicyChanged && !tighteningTLS {
+		// The cluster refreshed while waiting for the restart is dropped:
+		// the cluster update below reads it again.
+		securitySettings = updateClusterSecuritySettings(ctx, r.provider.service, state.ID.ValueString(),
+			desired, updateTimeout, &client.Cluster{}, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
 	}
 
 	// CRDB Upgrades/Downgrades
@@ -1812,6 +1954,31 @@ func (r *clusterResource) Update(
 		return
 	}
 
+	// Tightening the TLS policy goes last, after the cluster update. ModifyPlan
+	// refuses to combine it with a major version upgrade, which the server
+	// would reject while the upgrade awaits finalization.
+	if tighteningTLS {
+		securitySettings = updateClusterSecuritySettings(ctx, r.provider.service, clusterObj.Id,
+			desired, updateTimeout, clusterObj, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+	}
+
+	// Without a change, the state takes the planned policy, or reads the
+	// cluster's when the plan leaves it unknown or null.
+	if securitySettings == nil {
+		if desired != "" {
+			securitySettings = &client.ClusterSecuritySettings{TlsPolicy: desired}
+		} else {
+			securitySettings, diags = getClusterSecuritySettings(ctx, r.provider.service, clusterObj)
+			resp.Diagnostics.Append(diags...)
+			if resp.Diagnostics.HasError() {
+				return
+			}
+		}
+	}
+
 	// Handle any backup configuration updates
 	var remoteBackupConfig *client.BackupConfiguration
 
@@ -1863,7 +2030,7 @@ func (r *clusterResource) Update(
 
 	// Set state.
 	var newState CockroachCluster
-	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, &newState, &plan)
+	diags = loadClusterToTerraformState(ctx, clusterObj, remoteBackupConfig, securitySettings, &newState, &plan)
 	resp.Diagnostics.Append(diags...)
 	continuumKeepPlannedEdition(&newState, &plan)
 
@@ -2008,6 +2175,7 @@ func loadClusterToTerraformState(
 	ctx context.Context,
 	clusterObj *client.Cluster,
 	backupConfig *client.BackupConfiguration,
+	securitySettings *client.ClusterSecuritySettings,
 	state *CockroachCluster,
 	plan *CockroachCluster,
 ) diag.Diagnostics {
@@ -2184,7 +2352,119 @@ func loadClusterToTerraformState(
 		allDiags.Append(diags...)
 	}
 
+	// Security settings are fetched separately. A dedicated cluster's are nil
+	// only when they couldn't be read, and null keeps the state known after an
+	// apply; the next refresh reads the real value.
+	switch {
+	case clusterObj.Config.Dedicated == nil, securitySettings == nil:
+		state.SecuritySettings = types.ObjectNull(securitySettingsElementTypes)
+	default:
+		stateSecuritySettings, diags := types.ObjectValueFrom(ctx, securitySettingsElementTypes, ClusterSecuritySettings{
+			TlsPolicy: types.StringValue(string(securitySettings.TlsPolicy)),
+		})
+		state.SecuritySettings = stateSecuritySettings
+		allDiags.Append(diags...)
+	}
+
 	return allDiags
+}
+
+var securitySettingsElementTypes = map[string]attr.Type{
+	"tls_policy": types.StringType,
+}
+
+// securitySettingsTLSPolicy returns the tls_policy of a security_settings
+// value, or null when the value isn't known.
+func securitySettingsTLSPolicy(ctx context.Context, obj types.Object) (types.String, diag.Diagnostics) {
+	if !IsKnown(obj) {
+		return types.StringNull(), nil
+	}
+	var settings ClusterSecuritySettings
+	diags := obj.As(ctx, &settings, basetypes.ObjectAsOptions{})
+	return settings.TlsPolicy, diags
+}
+
+// tlsPolicyTighteningDuringUpgrade reports whether the plan sets TLS_1_3_ONLY
+// on a cluster that doesn't have it, while it also changes cockroach_version,
+// or may (the planned version is unknown), or while the cluster's last major
+// upgrade awaits finalization.
+func tlsPolicyTighteningDuringUpgrade(ctx context.Context, plan, state *CockroachCluster) bool {
+	planTLSPolicy, _ := securitySettingsTLSPolicy(ctx, plan.SecuritySettings)
+	stateTLSPolicy, _ := securitySettingsTLSPolicy(ctx, state.SecuritySettings)
+	if planTLSPolicy.ValueString() != string(client.TLSPOLICYTYPE_TLS_1_3_ONLY) ||
+		stateTLSPolicy.ValueString() == string(client.TLSPOLICYTYPE_TLS_1_3_ONLY) {
+		return false
+	}
+	// A version that is unknown at plan time comes from something not yet
+	// applied, so it may be a change.
+	versionChanging := plan.CockroachVersion.IsUnknown() ||
+		(!plan.CockroachVersion.IsNull() && plan.CockroachVersion != state.CockroachVersion)
+	pendingFinalization := state.UpgradeStatus.ValueString() == string(client.CLUSTERUPGRADESTATUSTYPE_PENDING_FINALIZATION)
+	return versionChanging || pendingFinalization
+}
+
+// getClusterSecuritySettings reads the security settings of a dedicated
+// cluster. Other clusters have none, so it returns nil without a call.
+func getClusterSecuritySettings(
+	ctx context.Context, s client.Service, clusterObj *client.Cluster,
+) (*client.ClusterSecuritySettings, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	if clusterObj.Config.Dedicated == nil {
+		return nil, diags
+	}
+	traceAPICall("GetClusterSecuritySettings")
+	settings, _, err := s.GetClusterSecuritySettings(ctx, clusterObj.Id)
+	if err != nil {
+		diags.AddError(
+			"Error getting security settings",
+			fmt.Sprintf("Could not get security settings: %s", formatAPIErrorMessage(err)),
+		)
+		return nil, diags
+	}
+	return settings, diags
+}
+
+// updateClusterSecuritySettings sets the cluster's TLS policy and waits for the
+// rolling restart a change triggers, refreshing clusterObj.
+func updateClusterSecuritySettings(
+	ctx context.Context,
+	s client.Service,
+	clusterID string,
+	tlsPolicy client.TLSPolicyType,
+	timeout time.Duration,
+	clusterObj *client.Cluster,
+	diags *diag.Diagnostics,
+) *client.ClusterSecuritySettings {
+	traceAPICall("UpdateClusterSecuritySettings")
+	settings, _, err := s.UpdateClusterSecuritySettings(ctx, clusterID,
+		&client.ClusterSecuritySettingsUpdate{TlsPolicy: &tlsPolicy})
+	if err != nil {
+		diags.AddError("Error updating security settings",
+			fmt.Sprintf("Could not update security settings: %s", formatAPIErrorMessage(err)))
+		return nil
+	}
+	if settings == nil {
+		settings = &client.ClusterSecuritySettings{TlsPolicy: tlsPolicy}
+	}
+	ready := waitForClusterReadyFunc(ctx, clusterID, s, clusterObj)
+	err = retryContext(ctx, timeout, func() *retry.RetryError {
+		if rerr := ready(); rerr != nil {
+			return rerr
+		}
+		// The rolling restart is reported as this operation status, which a
+		// created state alone doesn't rule out.
+		if clusterObj.OperationStatus == client.CLUSTERSTATUSTYPE_SECURITY_SETTINGS_UPDATE_RUNNING {
+			return retry.RetryableError(fmt.Errorf("security settings update is still running"))
+		}
+		return nil
+	})
+	if err != nil {
+		diags.AddError("Security settings update failed",
+			fmt.Sprintf("Cluster is not ready: %s. The rolling restart may still be running, "+
+				"so check the cluster before retrying.", formatAPIErrorMessage(err)))
+		return nil
+	}
+	return settings
 }
 
 var backupConfigElementTypes = map[string]attr.Type{

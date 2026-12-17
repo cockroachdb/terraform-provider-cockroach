@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 13505540874569809751,
-  "now": "2026-12-14T22:59:44Z",
+  "now": "2026-12-17T15:30:25Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -37,7 +37,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -47,7 +47,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -76,14 +76,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:59:44.959049Z",
+        "updated_at": "2026-12-17T15:30:29.295693Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -98,7 +98,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -108,7 +108,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -137,17 +137,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:59:44.959049Z",
+        "updated_at": "2026-12-17T15:30:29.295693Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 4
+      "count": 2
     },
     {
       "method": "GET",
@@ -159,7 +159,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -169,7 +169,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -198,14 +198,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:59:51.045197Z",
+        "updated_at": "2026-12-17T15:30:31.954023Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 6
@@ -220,7 +220,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -230,7 +230,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -259,17 +259,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:00:54.929907Z",
+        "updated_at": "2026-12-17T15:31:09.756843Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 74
+      "count": 73
     },
     {
       "method": "GET",
@@ -281,7 +281,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -291,7 +291,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -320,17 +320,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:13:47.519627Z",
+        "updated_at": "2026-12-17T15:44:22.462519Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 7
+      "count": 8
     },
     {
       "method": "GET",
@@ -342,7 +342,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -352,7 +352,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -381,17 +381,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:15:06.920236Z",
+        "updated_at": "2026-12-17T15:45:39.928309Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 5
+      "count": 3
     },
     {
       "method": "GET",
@@ -403,7 +403,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -413,7 +413,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -442,14 +442,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:15:55.014586Z",
+        "updated_at": "2026-12-17T15:46:15.559419Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 2
@@ -463,6 +463,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 4
     },
@@ -489,7 +499,7 @@
         "status": "PENDING",
         "x509_pem_cert": ""
       },
-      "count": 2
+      "count": 1
     },
     {
       "method": "GET",
@@ -512,7 +522,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -522,7 +532,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -551,14 +561,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:16:08.033734Z",
+        "updated_at": "2026-12-17T15:46:21.263476Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 2
@@ -609,7 +619,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -619,7 +629,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -648,14 +658,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:16:14.269617Z",
+        "updated_at": "2026-12-17T15:46:26.834841Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -703,7 +713,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -713,11 +723,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:59:44.759895Z",
+        "created_at": "2026-12-17T15:30:29.137596Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T23:16:22.173080Z",
+        "deleted_at": "2026-12-17T15:46:35.478375Z",
         "egress_private_endpoint_principal": "account-id-1",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -742,14 +752,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-clcacert-wxs-377p.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-clcacert-wxs-379h.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-clcacert-wxs-377p.cockroachlabs.cloud",
+        "sql_dns": "tftest-clcacert-wxs-379h.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:16:19.179754Z",
+        "updated_at": "2026-12-17T15:46:32.881560Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

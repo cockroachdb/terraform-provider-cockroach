@@ -304,6 +304,16 @@ func (d *clusterDataSource) Schema(
 					},
 				},
 			},
+			"security_settings": schema.SingleNestedAttribute{
+				Computed:            true,
+				MarkdownDescription: "The security settings of the cluster. Null for Standard, Basic and host clusters.",
+				Attributes: map[string]schema.Attribute{
+					"tls_policy": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: "The TLS policy for SQL, RPC and HTTP connections to the cluster.",
+					},
+				},
+			},
 			"labels": schema.MapAttribute{
 				Computed:    true,
 				ElementType: types.StringType,
@@ -390,11 +400,17 @@ func (d *clusterDataSource) Read(
 		return
 	}
 
+	securitySettings, diags := getClusterSecuritySettings(ctx, d.provider.service, cockroachCluster)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// The concept of a plan doesn't apply to data sources.
 	// Using a nil plan means we won't try to re-sort the region list.
 	var newState CockroachCluster
 	resp.Diagnostics.Append(
-		loadClusterToTerraformState(ctx, cockroachCluster, remoteBackupConfig, &newState, nil)...,
+		loadClusterToTerraformState(ctx, cockroachCluster, remoteBackupConfig, securitySettings, &newState, nil)...,
 	)
 	continuumSynthesizePlan(&newState)
 	// The data-source schema has no `timeouts` attribute; convert to the
@@ -428,6 +444,7 @@ func cockroachClusterToDataSource(c *CockroachCluster) CockroachClusterDataSourc
 		ParentId:             c.ParentId,
 		DeleteProtection:     c.DeleteProtection,
 		BackupConfig:         c.BackupConfig,
+		SecuritySettings:     c.SecuritySettings,
 		Labels:               c.Labels,
 	}
 }

@@ -129,6 +129,8 @@ func TestIntegrationMaintenanceWindowResource(t *testing.T) {
 		Times(3)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil).Times(3)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil).Times(3)
 	s.EXPECT().SetMaintenanceWindow(gomock.Any(), advancedClusterID, createdMaintenanceWindowInfo).
 		Return(createdMaintenanceWindowInfo, nil, nil)
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), advancedClusterID).
@@ -140,6 +142,8 @@ func TestIntegrationMaintenanceWindowResource(t *testing.T) {
 		Times(3)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), advancedClusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), advancedClusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), advancedClusterID).
 		Return(createdMaintenanceWindowInfo, nil, nil)
 	s.EXPECT().SetMaintenanceWindow(gomock.Any(), advancedClusterID, updatedMaintenanceWindowInfo).

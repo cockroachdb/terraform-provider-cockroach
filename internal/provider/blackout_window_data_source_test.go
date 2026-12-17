@@ -124,6 +124,8 @@ func TestIntegrationBlackoutWindowDataSource(t *testing.T) {
 		Return(cluster, &http.Response{Status: http.StatusText(http.StatusOK)}, nil)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	// Create maintenance window and blackout windows
 	s.EXPECT().SetMaintenanceWindow(gomock.Any(), clusterID, createdMaintenanceWindowInfo).
@@ -178,6 +180,8 @@ func TestIntegrationBlackoutWindowDataSource(t *testing.T) {
 
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil)
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil)
 
 	s.EXPECT().GetMaintenanceWindow(gomock.Any(), clusterID).
 		Return(createdMaintenanceWindowInfo, nil, nil)

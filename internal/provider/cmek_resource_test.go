@@ -208,6 +208,8 @@ func testIntegrationCMEKResource(t *testing.T, includeTimeouts bool) {
 		Times(3)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().EnableCMEKSpec(gomock.Any(), clusterID, cmekCreateSpec).
 		DoAndReturn(func(ctx context.Context, _ string, _ *client.EnableCMEKSpecBody) (*client.CMEKClusterInfo, *http.Response, error) {
 			// The end-to-end deadline is opt-in: EnableCMEKSpec's context carries

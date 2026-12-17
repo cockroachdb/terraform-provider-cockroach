@@ -227,6 +227,23 @@ The entries go on the new service account, not the one `COCKROACH_API_KEY`
 belongs to, so the test cannot lock its own credentials out. It creates no
 clusters.
 
+### Cluster TLS policy acceptance test
+
+`TestAccClusterWithSecuritySettings` sets `security_settings.tls_policy` on an
+Advanced cluster. Setting `TLS_1_3_ONLY` needs the cluster TLS policy feature
+flag on the organization of `COCKROACH_API_KEY` and a CockroachDB version that
+supports it, which a new cluster on the latest version meets. A live or record
+run therefore skips unless `COCKROACH_TLS_POLICY_ENABLED` is set to any
+non-empty value. The acceptance workflows do not set it, so they skip the live
+test; its recording replays in regular PR checks without the flag. To record it
+again, use an organization with the flag:
+
+```shell
+COCKROACH_TLS_POLICY_ENABLED=1 make go-test-record RUN='^TestAccClusterWithSecuritySettings$'
+```
+
+The test creates one cluster and restarts it twice.
+
 ### Recorded acceptance tests
 
 Acceptance tests that start with `accTestSetup(t)` instead of `t.Parallel()` can run from a recording of

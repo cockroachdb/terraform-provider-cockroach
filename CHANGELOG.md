@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the `cockroach_service_account_allow_list_entry` resource for
   managing service account IP allowlist entries. Requires a feature flag to be
   enabled on your organization.
+- Added `security_settings.tls_policy` to `cockroach_cluster` for Advanced and
+  Mission Critical clusters, to require TLS 1.3 for SQL, RPC and HTTP
+  connections. Setting `TLS_1_3_ONLY` requires a feature flag to be enabled on
+  your organization.
 
 ### Changed
 

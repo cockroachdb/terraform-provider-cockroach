@@ -107,6 +107,8 @@ func TestIntegrationMetricExportDatadogConfigResource(t *testing.T) {
 		Times(3)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().EnableDatadogMetricExport(gomock.Any(), clusterID,
 		&client.EnableDatadogMetricExportBody{
 			ApiKey: apiKey,

@@ -236,6 +236,7 @@ resource "cockroach_cluster" "continuum_host" {
 - `labels` (Map of String) Map of key-value pairs used to organize and categorize resources. If unset, labels will not be managed by Terraform. If set, labels defined in Terraform will overwrite any labels configured outside this platform.
 - `parent_id` (String) The ID of the cluster's parent folder. 'root' is used for a cluster at the root level.
 - `plan` (String) Denotes cluster plan type: 'BASIC' or 'STANDARD' or 'ADVANCED'. A plan applies only to clusters in organizations that are not on Cockroach Continuum. Set `edition` instead for a cluster in a Continuum organization. See [Migrating to Cockroach Continuum](https://registry.terraform.io/providers/cockroachdb/cockroach/latest/docs/guides/cockroach-continuum-migration) for how to convert an existing configuration.
+- `security_settings` (Attributes) The security settings of the cluster. Only supported on Advanced and Mission Critical (dedicated) clusters; null for Standard, Basic and host clusters. Removing this block leaves the cluster's current settings unchanged. (see [below for nested schema](#nestedatt--security_settings))
 - `serverless` (Attributes) (see [below for nested schema](#nestedatt--serverless))
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
@@ -348,6 +349,16 @@ Optional:
 Read-Only:
 
 - `memory_gib` (Number) Memory per node in GiB.
+
+
+<a id="nestedatt--security_settings"></a>
+### Nested Schema for `security_settings`
+
+Optional:
+
+- `tls_policy` (String) The TLS policy for SQL, RPC and HTTP connections to the cluster. Changing it performs a rolling restart of every node. `TLS_1_3_ONLY` requires a CockroachDB version that supports it and refuses connections that don't use TLS 1.3. Setting `TLS_1_3_ONLY` is refused at plan time in the same apply as a `cockroach_version` change or while a major version upgrade awaits finalization: finalize the upgrade first, for example with `cockroach_finalize_version_upgrade`, then set the policy in a later apply. To move a `TLS_1_3_ONLY` cluster to a version that doesn't support it, set `DEFAULT` in the same apply; it is applied before the version change. Allowed values are:
+  * DEFAULT
+  * TLS_1_3_ONLY
 
 
 <a id="nestedatt--serverless"></a>

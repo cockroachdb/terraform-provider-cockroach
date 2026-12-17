@@ -50,6 +50,7 @@ data "cockroach_cluster" "cockroach" {
 - `parent_id` (String) The ID of the cluster's parent folder. 'root' is used for a cluster at the root level.
 - `plan` (String) Denotes cluster plan type: 'BASIC' or 'STANDARD' or 'ADVANCED'. For a cluster in a Cockroach Continuum organization this reports the plan the cluster's `edition` came from. See [Migrating to Cockroach Continuum](https://registry.terraform.io/providers/cockroachdb/cockroach/latest/docs/guides/cockroach-continuum-migration).
 - `regions` (Attributes List) (see [below for nested schema](#nestedatt--regions))
+- `security_settings` (Attributes) The security settings of the cluster. Null for Standard, Basic and host clusters. (see [below for nested schema](#nestedatt--security_settings))
 - `serverless` (Attributes) (see [below for nested schema](#nestedatt--serverless))
 - `state` (String) Describes whether the cluster is being created, updated, deleted, etc.
 - `upgrade_status` (String) Describes the status of any in-progress CockroachDB upgrade or rollback.
@@ -141,6 +142,14 @@ Read-Only:
 - `s3_vpc_endpoint_id` (String) The ID of the AWS S3 VPC gateway endpoint for this region. Used to configure S3 bucket policies that restrict access to traffic from this VPC endpoint. Only populated for Advanced clusters on AWS.
 - `sql_dns` (String) DNS name of the cluster's SQL interface. Used to connect to the cluster with IP allowlisting.
 - `ui_dns` (String) DNS name used when connecting to the DB Console for the cluster.
+
+
+<a id="nestedatt--security_settings"></a>
+### Nested Schema for `security_settings`
+
+Read-Only:
+
+- `tls_policy` (String) The TLS policy for SQL, RPC and HTTP connections to the cluster.
 
 
 <a id="nestedatt--serverless"></a>

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 8668661955922572397,
-  "now": "2026-12-14T22:23:31Z",
+  "now": "2026-12-17T13:53:23Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -37,7 +37,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -47,7 +47,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -76,14 +76,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:23:32.835740Z",
+        "updated_at": "2026-12-17T13:53:25.371358Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -98,7 +98,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -108,7 +108,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -137,14 +137,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:23:32.835740Z",
+        "updated_at": "2026-12-17T13:53:25.371358Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 3
@@ -159,7 +159,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -169,7 +169,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -198,17 +198,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:23:37.794731Z",
+        "updated_at": "2026-12-17T13:53:31.305659Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 74
+      "count": 79
     },
     {
       "method": "GET",
@@ -220,7 +220,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -230,7 +230,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -259,17 +259,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:36:39.903533Z",
+        "updated_at": "2026-12-17T14:07:08.051702Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 9
+      "count": 8
     },
     {
       "method": "GET",
@@ -281,7 +281,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -291,7 +291,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -320,17 +320,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:10.501315Z",
+        "updated_at": "2026-12-17T14:08:41.827999Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 1
+      "count": 3
     },
     {
       "method": "GET",
@@ -342,7 +342,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -352,7 +352,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -381,14 +381,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:24.355713Z",
+        "updated_at": "2026-12-17T14:09:04.358879Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 3
@@ -402,6 +402,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 2
     },
@@ -424,16 +434,16 @@
       "method": "POST",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows",
       "request_body": {
-        "end_time": "2026-12-23T00:23:31Z",
-        "start_time": "2026-12-22T22:23:31Z"
+        "end_time": "2026-12-31T15:53:23Z",
+        "start_time": "2026-12-31T13:53:23Z"
       },
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-23T00:23:31Z",
+        "end_time": "2026-12-31T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000003",
-        "start_time": "2026-12-22T22:23:31Z"
+        "start_time": "2026-12-31T13:53:23Z"
       },
       "count": 1
     },
@@ -441,16 +451,16 @@
       "method": "POST",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows",
       "request_body": {
-        "end_time": "2026-12-29T00:23:31Z",
-        "start_time": "2026-12-28T22:23:31Z"
+        "end_time": "2026-12-28T15:53:23Z",
+        "start_time": "2026-12-28T13:53:23Z"
       },
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-29T00:23:31Z",
+        "end_time": "2026-12-28T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-28T22:23:31Z"
+        "start_time": "2026-12-28T13:53:23Z"
       },
       "count": 1
     },
@@ -458,16 +468,16 @@
       "method": "POST",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows",
       "request_body": {
-        "end_time": "2026-12-26T00:23:31Z",
-        "start_time": "2026-12-25T22:23:31Z"
+        "end_time": "2026-12-25T15:53:23Z",
+        "start_time": "2026-12-25T13:53:23Z"
       },
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-26T00:23:31Z",
+        "end_time": "2026-12-25T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000005",
-        "start_time": "2026-12-25T22:23:31Z"
+        "start_time": "2026-12-25T13:53:23Z"
       },
       "count": 1
     },
@@ -481,19 +491,19 @@
         "blackout_windows": [
           {
             "cluster_id": "00000000-0000-4000-8000-000000000002",
-            "end_time": "2026-12-29T00:23:31Z",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "start_time": "2026-12-28T22:23:31Z"
+            "end_time": "2026-12-31T15:53:23Z",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "start_time": "2026-12-31T13:53:23Z"
           },
           {
             "cluster_id": "00000000-0000-4000-8000-000000000002",
-            "end_time": "2026-12-26T00:23:31Z",
-            "id": "00000000-0000-4000-8000-000000000005",
-            "start_time": "2026-12-25T22:23:31Z"
+            "end_time": "2026-12-28T15:53:23Z",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "start_time": "2026-12-28T13:53:23Z"
           }
         ],
         "pagination": {
-          "next_page": "ZD0xJmw9MiZvPTImc3Q9MjAyNi0xMi0yNVQyMiUzQTIzJTNBMzFaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa",
+          "next_page": "ZD0xJmw9MiZvPTImc3Q9MjAyNi0xMi0yOFQxMyUzQTUzJTNBMjNaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa",
           "previous_page": ""
         }
       },
@@ -502,21 +512,21 @@
     {
       "method": "GET",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows",
-      "query": "pagination.page=ZD0xJmw9MiZvPTImc3Q9MjAyNi0xMi0yNVQyMiUzQTIzJTNBMzFaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa&pagination.sort_order=DESC",
+      "query": "pagination.page=ZD0xJmw9MiZvPTImc3Q9MjAyNi0xMi0yOFQxMyUzQTUzJTNBMjNaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa&pagination.sort_order=DESC",
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "blackout_windows": [
           {
             "cluster_id": "00000000-0000-4000-8000-000000000002",
-            "end_time": "2026-12-23T00:23:31Z",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "start_time": "2026-12-22T22:23:31Z"
+            "end_time": "2026-12-25T15:53:23Z",
+            "id": "00000000-0000-4000-8000-000000000005",
+            "start_time": "2026-12-25T13:53:23Z"
           }
         ],
         "pagination": {
           "next_page": "",
-          "previous_page": "ZD0yJmw9MiZvPTImc3Q9MjAyNi0xMi0yMlQyMiUzQTIzJTNBMzFaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa"
+          "previous_page": "ZD0yJmw9MiZvPTImc3Q9MjAyNi0xMi0yNVQxMyUzQTUzJTNBMjNaJnQ9MTk3MC0wMS0wMVQwMCUzQTAwJTNBMDBa"
         }
       },
       "count": 3
@@ -534,27 +544,14 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000003",
-      "status": 200,
-      "content_type": "application/json",
-      "response_body": {
-        "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-23T00:23:31Z",
-        "id": "00000000-0000-4000-8000-000000000003",
-        "start_time": "2026-12-22T22:23:31Z"
-      },
-      "count": 1
-    },
-    {
-      "method": "GET",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000004",
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-29T00:23:31Z",
+        "end_time": "2026-12-28T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-28T22:23:31Z"
+        "start_time": "2026-12-28T13:53:23Z"
       },
       "count": 1
     },
@@ -565,35 +562,22 @@
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-26T00:23:31Z",
+        "end_time": "2026-12-25T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000005",
-        "start_time": "2026-12-25T22:23:31Z"
+        "start_time": "2026-12-25T13:53:23Z"
       },
       "count": 1
     },
     {
-      "method": "DELETE",
+      "method": "GET",
       "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000003",
       "status": 200,
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-23T00:23:31Z",
+        "end_time": "2026-12-31T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000003",
-        "start_time": "2026-12-22T22:23:31Z"
-      },
-      "count": 1
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000005",
-      "status": 200,
-      "content_type": "application/json",
-      "response_body": {
-        "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-26T00:23:31Z",
-        "id": "00000000-0000-4000-8000-000000000005",
-        "start_time": "2026-12-25T22:23:31Z"
+        "start_time": "2026-12-31T13:53:23Z"
       },
       "count": 1
     },
@@ -604,9 +588,35 @@
       "content_type": "application/json",
       "response_body": {
         "cluster_id": "00000000-0000-4000-8000-000000000002",
-        "end_time": "2026-12-29T00:23:31Z",
+        "end_time": "2026-12-28T15:53:23Z",
         "id": "00000000-0000-4000-8000-000000000004",
-        "start_time": "2026-12-28T22:23:31Z"
+        "start_time": "2026-12-28T13:53:23Z"
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000005",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "cluster_id": "00000000-0000-4000-8000-000000000002",
+        "end_time": "2026-12-25T15:53:23Z",
+        "id": "00000000-0000-4000-8000-000000000005",
+        "start_time": "2026-12-25T13:53:23Z"
+      },
+      "count": 1
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000002/blackout-windows/00000000-0000-4000-8000-000000000003",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "cluster_id": "00000000-0000-4000-8000-000000000002",
+        "end_time": "2026-12-31T15:53:23Z",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "start_time": "2026-12-31T13:53:23Z"
       },
       "count": 1
     },
@@ -631,7 +641,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -641,11 +651,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T22:23:32.655380Z",
+        "created_at": "2026-12-17T13:53:25.226111Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T22:38:36.358296Z",
+        "deleted_at": "2026-12-17T14:09:21.347062Z",
         "egress_private_endpoint_principal": "account-id-1",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -670,14 +680,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-bwin-ds-nedc-377m.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-bwin-ds-nedc-3799.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-bwin-ds-nedc-377m.cockroachlabs.cloud",
+        "sql_dns": "tftest-bwin-ds-nedc-3799.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T22:38:24.355713Z",
+        "updated_at": "2026-12-17T14:09:04.358879Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

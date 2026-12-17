@@ -1,7 +1,7 @@
 {
   "version": 1,
   "seed": 8820984177601979297,
-  "now": "2026-12-14T23:28:58Z",
+  "now": "2026-12-17T15:30:34Z",
   "vars": {
     "testRegion": "us-east1",
     "testSecondRegion": "us-east4",
@@ -37,14 +37,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-mwin-duwo-23895",
+            "routing_id": "tftest-mwin-duwo-23952",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T23:28:59.232045Z",
+        "created_at": "2026-12-17T15:30:36.012431Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -71,16 +71,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-mwin-duwo-23895.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-mwin-duwo-23952.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:28:59.569215Z",
+        "updated_at": "2026-12-17T15:30:36.314913Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -98,14 +98,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-mwin-duwo-23895",
+            "routing_id": "tftest-mwin-duwo-23952",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T23:28:59.232045Z",
+        "created_at": "2026-12-17T15:30:36.012431Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -132,19 +132,19 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-mwin-duwo-23895.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-mwin-duwo-23952.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:28:59.569215Z",
+        "updated_at": "2026-12-17T15:30:36.314913Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 2
+      "count": 1
     },
     {
       "method": "GET",
@@ -159,14 +159,14 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-mwin-duwo-23895",
+            "routing_id": "tftest-mwin-duwo-23952",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T23:28:59.232045Z",
+        "created_at": "2026-12-17T15:30:36.012431Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -193,16 +193,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-mwin-duwo-23895.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-mwin-duwo-23952.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:01.919621Z",
+        "updated_at": "2026-12-17T15:30:38.150009Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 2
@@ -248,18 +248,18 @@
         "cockroach_version": "v26.2.11",
         "config": {
           "serverless": {
-            "routing_id": "tftest-mwin-duwo-23895",
+            "routing_id": "tftest-mwin-duwo-23952",
             "upgrade_type": "AUTOMATIC",
             "usage_limits": {
               "provisioned_virtual_cpus": "2"
             }
           }
         },
-        "created_at": "2026-12-14T23:28:59.232045Z",
+        "created_at": "2026-12-17T15:30:36.012431Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T23:29:05.399985Z",
+        "deleted_at": "2026-12-17T15:30:40.947825Z",
         "egress_private_endpoint_principal": "",
         "egress_traffic_policy": "UNSPECIFIED",
         "id": "00000000-0000-4000-8000-000000000002",
@@ -282,16 +282,16 @@
             "node_count": 0,
             "num_virtual_cpus": 0,
             "primary": true,
-            "private_endpoint_dns": "tftest-mwin-duwo-23895.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
+            "private_endpoint_dns": "tftest-mwin-duwo-23952.internal-jxf.gcp-us-east1.cockroachlabs.cloud",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+            "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
             "ui_dns": ""
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-23895.jxf.gcp-us-east1.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-23952.jxf.gcp-us-east1.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:05.400045Z",
+        "updated_at": "2026-12-17T15:30:40.947927Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -325,7 +325,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -335,7 +335,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -364,14 +364,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:07.761216Z",
+        "updated_at": "2026-12-17T15:30:43.760191Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1
@@ -386,7 +386,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -396,7 +396,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -425,17 +425,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:07.761216Z",
+        "updated_at": "2026-12-17T15:30:43.760191Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 3
+      "count": 2
     },
     {
       "method": "GET",
@@ -447,7 +447,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -457,7 +457,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -486,136 +486,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:12.338324Z",
-        "upgrade_status": "FINALIZED"
-      },
-      "count": 5
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003",
-      "status": 200,
-      "content_type": "application/json",
-      "response_body": {
-        "account_id": "account-id-2",
-        "azure_cluster_identity_client_id": "",
-        "cidr_range": "172.28.0.0/14",
-        "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
-        "config": {
-          "dedicated": {
-            "disk_iops": 1050,
-            "machine_type": "n2-standard-4",
-            "memory_gib": 16,
-            "num_virtual_cpus": 4,
-            "storage_gib": 35
-          }
-        },
-        "created_at": "2026-12-14T23:29:07.543806Z",
-        "creator_id": "00000000-0000-4000-8000-000000000001",
-        "customer_cloud_account": null,
-        "delete_protection": "DISABLED",
-        "deleted_at": null,
-        "egress_private_endpoint_principal": "account-id-2",
-        "egress_traffic_policy": "ALLOW_ALL",
-        "id": "00000000-0000-4000-8000-000000000003",
-        "keychain_config": {
-          "aws_account_id": "",
-          "gcp_auth_principal": ""
-        },
-        "labels": {},
-        "name": "tftest-mwin-duwo",
-        "network_visibility": "PUBLIC",
-        "operation_status": "UNSPECIFIED",
-        "parent_id": "root",
-        "plan": "ADVANCED",
-        "regions": [
-          {
-            "disk_iops": 1050,
-            "internal_dns": "",
-            "machine_type": "n2-standard-4",
-            "name": "us-east1",
-            "node_count": 3,
-            "num_virtual_cpus": 4,
-            "primary": false,
-            "private_endpoint_dns": "",
-            "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
-          }
-        ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
-        "state": "CREATING",
-        "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:29:50.485746Z",
-        "upgrade_status": "FINALIZED"
-      },
-      "count": 73
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003",
-      "status": 200,
-      "content_type": "application/json",
-      "response_body": {
-        "account_id": "account-id-2",
-        "azure_cluster_identity_client_id": "",
-        "cidr_range": "172.28.0.0/14",
-        "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
-        "config": {
-          "dedicated": {
-            "disk_iops": 1050,
-            "machine_type": "n2-standard-4",
-            "memory_gib": 16,
-            "num_virtual_cpus": 4,
-            "storage_gib": 35
-          }
-        },
-        "created_at": "2026-12-14T23:29:07.543806Z",
-        "creator_id": "00000000-0000-4000-8000-000000000001",
-        "customer_cloud_account": null,
-        "delete_protection": "DISABLED",
-        "deleted_at": null,
-        "egress_private_endpoint_principal": "account-id-2",
-        "egress_traffic_policy": "ALLOW_ALL",
-        "id": "00000000-0000-4000-8000-000000000003",
-        "keychain_config": {
-          "aws_account_id": "",
-          "gcp_auth_principal": ""
-        },
-        "labels": {},
-        "name": "tftest-mwin-duwo",
-        "network_visibility": "PUBLIC",
-        "operation_status": "UNSPECIFIED",
-        "parent_id": "root",
-        "plan": "ADVANCED",
-        "regions": [
-          {
-            "disk_iops": 1050,
-            "internal_dns": "",
-            "machine_type": "n2-standard-4",
-            "name": "us-east1",
-            "node_count": 3,
-            "num_virtual_cpus": 4,
-            "primary": false,
-            "private_endpoint_dns": "",
-            "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
-          }
-        ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
-        "state": "CREATING",
-        "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:42:42.548230Z",
+        "updated_at": "2026-12-17T15:30:46.809787Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 8
@@ -630,7 +508,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -640,7 +518,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -669,17 +547,17 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "CREATING",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:44:10.442509Z",
+        "updated_at": "2026-12-17T15:31:50.119200Z",
         "upgrade_status": "FINALIZED"
       },
-      "count": 3
+      "count": 72
     },
     {
       "method": "GET",
@@ -691,7 +569,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -701,7 +579,7 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
@@ -730,14 +608,136 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T15:44:35.070913Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 9
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-2",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.4.3",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-17T15:30:43.596624Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-2",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-mwin-duwo",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
+        "state": "CREATING",
+        "storage_type": "PROVISIONED",
+        "updated_at": "2026-12-17T15:46:08.372916Z",
+        "upgrade_status": "FINALIZED"
+      },
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "account_id": "account-id-2",
+        "azure_cluster_identity_client_id": "",
+        "cidr_range": "172.28.0.0/14",
+        "cloud_provider": "GCP",
+        "cockroach_version": "v26.4.3",
+        "config": {
+          "dedicated": {
+            "disk_iops": 1050,
+            "machine_type": "n2-standard-4",
+            "memory_gib": 16,
+            "num_virtual_cpus": 4,
+            "storage_gib": 35
+          }
+        },
+        "created_at": "2026-12-17T15:30:43.596624Z",
+        "creator_id": "00000000-0000-4000-8000-000000000001",
+        "customer_cloud_account": null,
+        "delete_protection": "DISABLED",
+        "deleted_at": null,
+        "egress_private_endpoint_principal": "account-id-2",
+        "egress_traffic_policy": "ALLOW_ALL",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "keychain_config": {
+          "aws_account_id": "",
+          "gcp_auth_principal": ""
+        },
+        "labels": {},
+        "name": "tftest-mwin-duwo",
+        "network_visibility": "PUBLIC",
+        "operation_status": "UNSPECIFIED",
+        "parent_id": "root",
+        "plan": "ADVANCED",
+        "regions": [
+          {
+            "disk_iops": 1050,
+            "internal_dns": "",
+            "machine_type": "n2-standard-4",
+            "name": "us-east1",
+            "node_count": 3,
+            "num_virtual_cpus": 4,
+            "primary": false,
+            "private_endpoint_dns": "",
+            "s3_vpc_endpoint_id": "",
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
+          }
+        ],
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "CREATED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:44:37.104635Z",
+        "updated_at": "2026-12-17T15:46:35.142078Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 6
@@ -751,6 +751,16 @@
         "enabled": true,
         "frequency_minutes": 60,
         "retention_days": 30
+      },
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clusters/00000000-0000-4000-8000-000000000003/security-settings",
+      "status": 200,
+      "content_type": "application/json",
+      "response_body": {
+        "tls_policy": "DEFAULT"
       },
       "count": 4
     },
@@ -827,7 +837,7 @@
         "azure_cluster_identity_client_id": "",
         "cidr_range": "172.28.0.0/14",
         "cloud_provider": "GCP",
-        "cockroach_version": "v26.4.2",
+        "cockroach_version": "v26.4.3",
         "config": {
           "dedicated": {
             "disk_iops": 1050,
@@ -837,11 +847,11 @@
             "storage_gib": 35
           }
         },
-        "created_at": "2026-12-14T23:29:07.543806Z",
+        "created_at": "2026-12-17T15:30:43.596624Z",
         "creator_id": "00000000-0000-4000-8000-000000000001",
         "customer_cloud_account": null,
         "delete_protection": "DISABLED",
-        "deleted_at": "2026-12-14T23:44:51.316820Z",
+        "deleted_at": "2026-12-17T15:46:46.396741Z",
         "egress_private_endpoint_principal": "account-id-2",
         "egress_traffic_policy": "ALLOW_ALL",
         "id": "00000000-0000-4000-8000-000000000003",
@@ -866,14 +876,14 @@
             "primary": false,
             "private_endpoint_dns": "",
             "s3_vpc_endpoint_id": "",
-            "sql_dns": "tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud",
-            "ui_dns": "admin-tftest-mwin-duwo-377q.gcp-us-east1.cockroachlabs.cloud"
+            "sql_dns": "tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud",
+            "ui_dns": "admin-tftest-mwin-duwo-379q.gcp-us-east1.cockroachlabs.cloud"
           }
         ],
-        "sql_dns": "tftest-mwin-duwo-377q.cockroachlabs.cloud",
+        "sql_dns": "tftest-mwin-duwo-379q.cockroachlabs.cloud",
         "state": "DELETED",
         "storage_type": "PROVISIONED",
-        "updated_at": "2026-12-14T23:44:37.104635Z",
+        "updated_at": "2026-12-17T15:46:35.142078Z",
         "upgrade_status": "FINALIZED"
       },
       "count": 1

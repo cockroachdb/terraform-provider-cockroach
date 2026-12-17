@@ -106,6 +106,8 @@ func TestIntegrationClientCACertResource(t *testing.T) {
 		Return(cluster, httpOkResponse, nil) // CLUSTER Create()/waitReady()
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterId).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterId).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 
 	s.EXPECT().GetCluster(gomock.Any(), clusterId).
 		Return(cluster, httpOkResponse, nil) // CERT Create(): dedicated check

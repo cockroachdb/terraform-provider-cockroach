@@ -79,6 +79,8 @@ func TestIntegrationMetricExportPrometheusConfigResource(t *testing.T) {
 		Times(4)
 	s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 		Return(initialBackupConfig, httpOk, nil).AnyTimes()
+	s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+		Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 	s.EXPECT().EnablePrometheusMetricExport(gomock.Any(), clusterID).
 		Return(createdPrometheusClusterInfo, nil, nil)
 	s.EXPECT().GetPrometheusMetricExportInfo(gomock.Any(), clusterID).

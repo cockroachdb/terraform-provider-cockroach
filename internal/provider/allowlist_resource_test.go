@@ -199,6 +199,8 @@ func TestIntegrationAllowlistEntryResource(t *testing.T) {
 			// remainder of the tests.
 			s.EXPECT().GetBackupConfiguration(gomock.Any(), clusterID).
 				Return(initialBackupConfig, httpOk, nil).AnyTimes()
+			s.EXPECT().GetClusterSecuritySettings(gomock.Any(), clusterID).
+				Return(initialSecuritySettings, httpOk, nil).AnyTimes()
 			s.EXPECT().GetCluster(gomock.Any(), clusterID).
 				Return(&cluster, &http.Response{Status: http.StatusText(http.StatusOK)}, nil).AnyTimes()
 			s.EXPECT().AddAllowlistEntry(gomock.Any(), clusterID, &entry).Return(&entry, nil, nil)

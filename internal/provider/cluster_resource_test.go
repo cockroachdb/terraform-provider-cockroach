@@ -6292,6 +6292,8 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 // The host block is Continuum-only, so this runs in the Continuum organization
 // and is skipped unless COCKROACH_CONTINUUM_API_KEY is set.
 func TestAccHostClusterResource(t *testing.T) {
+	t.Skip("Skipping until testCheckCockroachClusterExists can see Continuum " +
+		"clusters: it uses COCKROACH_API_KEY, not the Continuum key.")
 	unrecordedAccTestSetup(t)
 	clusterName := fmt.Sprintf("%s-host-%s", tfTestPrefix, GenerateRandomString(3))
 

@@ -321,6 +321,15 @@ hostname needs the same labels apart from the suffix the server appends, a versi
 a field's timestamps need the same count. Anything else is written fresh, and the test logs why. Values the
 provider sends are never touched, since replay matches requests on them.
 
+Poll counts churn the same way, but they can't be reused on sight: the `count` on a recorded read decides how
+many requests see that response before replay moves to the next one, so a different count can send the
+provider down a different path. `make go-test-record` therefore ends by running `make reuse-recorded-counts`
+(`tools/reusecounts`), which replays each changed recording twice, once with the counts this run produced and
+once with the counts the committed recording had, and keeps the previous counts only when both runs pass and
+cover the same lines. Passing is not enough on its own: a read can be consumed by either of two polling
+loops, and a count that hands it to the wrong one still satisfies every assertion while leaving a branch
+untested. Run `make reuse-recorded-counts` by hand if a record run failed partway through.
+
 Re-record a test whenever replay reports a request the recording doesn't have, which usually means the
 provider now sends a different request. A recording can't catch changes in API behavior, so live runs are
 still needed before a release.

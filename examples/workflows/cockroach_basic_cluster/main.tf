@@ -91,5 +91,5 @@ output "example_cluster_op_key_v1_secret" {
 }
 
 output "cluster_version" {
-  value = data.cockroach_cluster.example.full_version
+  value = cockroach_cluster.example.full_version
 }

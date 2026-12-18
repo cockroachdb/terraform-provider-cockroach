@@ -112,7 +112,7 @@ this means API polling. There are some good examples of how to do this in the cl
 
 ## Testing
 
-We have two types of required tests for each resource and data source: Integration tests and acceptance tests. Both
+We have two types of tests for each resource and data source: Integration tests and acceptance tests. Both
 typically call into a shared test method where we specify a series of configs and checks for each step, then run them
 with the Terraform acceptance testing framework. The difference is that the integration tests use a mocked API client
 library, while the acceptance tests are live and create real resources. The integration test wrapper needs to set
@@ -122,6 +122,11 @@ Integration and unit tests are run on every commit, along with the acceptance te
 [Recorded acceptance tests](#recorded-acceptance-tests)). A live acceptance run against the real API is only
 automatic during the release process. Unit tests are great, but rare since TF provider methods don't usually
 contain complex business logic.
+
+A recorded acceptance test and an integration test that walk the same happy path assert close to the same
+thing, so new work doesn't need both. Write the acceptance test, record it, and add an integration test for
+what a recording can't hold: API errors, retries, timeouts, and anything else the live API won't produce on
+request. No recording has a 5xx in it and none can, since the server has to be willing to send one.
 
 **Run the acceptance tests your change affects before submitting a PR.** Recorded tests replay on every
 commit, so a change that doesn't alter the provider's API traffic needs nothing extra from you. A replay only

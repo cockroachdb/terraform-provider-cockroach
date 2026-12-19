@@ -171,9 +171,10 @@ A few acceptance tests (`TestAccStandardEditionClusterResource`,
 enabled. These tests read `COCKROACH_CONTINUUM_API_KEY` and authenticate with it through a dedicated provider factory
 (`continuumProviderFactories` in `internal/provider/provider_test.go`) rather than the `COCKROACH_API_KEY` the rest of
 the suite uses, so the Continuum org stays isolated even when tests run in parallel. They are recorded, so replay
-needs no key; recording one fails fast if the key is unset, and live mode skips. `TestAccHostClusterResource` also
-checks the cluster through the shared client, so recording it needs `COCKROACH_API_KEY` pointed at the Continuum org
-as well. The key belongs to the `Cloud API Terraform Testing - Continuum` org (ID
+needs no key; recording one fails fast if the key is unset, and live mode skips. A check that reads the cluster back
+outside the provider must get its service from `testClusterService`, which returns the Continuum provider's own service
+for clusters that provider created. The shared `cl` authenticates with `COCKROACH_API_KEY` and cannot see them. The key
+belongs to the `Cloud API Terraform Testing - Continuum` org (ID
 `959e7472-db19-469f-bb9e-0cdf25ee25e9`, label `org-3bsq8`); like `COCKROACH_API_KEY`, its service account needs the Org
 Admin, Billing Coordinator, Cluster Admin, and Folder Admin roles. CI passes it from the `COCKROACH_CONTINUUM_API_KEY`
 secret.

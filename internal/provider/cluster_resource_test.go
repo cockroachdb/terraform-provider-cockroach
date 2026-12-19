@@ -4584,8 +4584,6 @@ func testDedicatedClusterResource(
 
 func testCheckCockroachClusterExists(resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		p := testAccProvider.(*provider)
-		p.service = NewService(cl)
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
 			return fmt.Errorf("not found: %s", resourceName)
@@ -4597,6 +4595,9 @@ func testCheckCockroachClusterExists(resourceName string) resource.TestCheckFunc
 
 		id := rs.Primary.Attributes["id"]
 		log.Printf("[DEBUG] projectID: %s, name %s", rs.Primary.Attributes["id"], rs.Primary.Attributes["name"])
+
+		p := testAccProvider.(*provider)
+		p.service = testClusterService(id)
 
 		traceAPICall("GetCluster")
 		if _, _, err := p.service.GetCluster(context.Background(), id); err == nil {

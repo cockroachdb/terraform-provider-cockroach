@@ -84,6 +84,39 @@ var normalizedFields = map[string]bool{
 // strings.
 const minNormalizedLength = 6
 
+// recordingFreshEnvVar, set to any non-empty value, writes the values this run
+// got instead of the previous recording's. It is how the yearly refresh
+// described in DEVELOPMENT.md is run.
+const recordingFreshEnvVar = "COCKROACH_TEST_RECORDING_FRESH"
+
+// reusedHostFields, reusedTimeFields and reusedVersionFields hold response
+// fields the server picks fresh every run, so re-recording rewrites them even
+// when nothing about the test changed and buries the real edit.
+var reusedHostFields = map[string]bool{
+	"internal_dns":         true,
+	"private_endpoint_dns": true,
+	"sql_dns":              true,
+	"ui_dns":               true,
+}
+
+var reusedTimeFields = map[string]bool{
+	"activated_at":    true,
+	"as_of_time":      true,
+	"backup_end_time": true,
+	"completed_at":    true,
+	"created_at":      true,
+	"deleted_at":      true,
+	"end_time":        true,
+	"replicated_time": true,
+	"retained_time":   true,
+	"start_time":      true,
+	"updated_at":      true,
+}
+
+var reusedVersionFields = map[string]bool{
+	"cockroach_version": true,
+}
+
 // placeholderUUIDPrefix marks UUIDs the API never issues, such as the nil UUID
 // or notFoundResourceId. Tests write these into configs, so they're kept
 // as-is to keep matching the requests they produce.
@@ -151,6 +184,9 @@ type recorder struct {
 	name   string
 	path   string
 	replay bool
+	// prior is the recording this run is replacing, if there was one and the
+	// fresh env var isn't set. Its volatile values are reused.
+	prior *recording
 
 	mu  sync.Mutex
 	rec recording
@@ -167,8 +203,11 @@ type recorder struct {
 // re-recorded test creates resources with the same names and its diff stays
 // small.
 func newRecordingRecorder(t testing.TB, path string) *recorder {
-	seed, ok := existingSeed(path)
-	if !ok {
+	prior, ok := priorRecording(path)
+	var seed uint64
+	if ok {
+		seed = prior.Seed
+	} else {
 		var seedBytes [8]byte
 		if _, err := cryptorand.Read(seedBytes[:]); err != nil {
 			t.Fatalf("generating recording seed: %v", err)
@@ -187,20 +226,25 @@ func newRecordingRecorder(t testing.TB, path string) *recorder {
 		},
 		lastByKey: map[string]*interaction{},
 	}
+	// The seed is still reused for a fresh run: resource names aren't drift,
+	// and keeping them stable keeps the diff readable.
+	if ok && os.Getenv(recordingFreshEnvVar) == "" {
+		r.prior = prior
+	}
 	r.rng = rand.New(rand.NewPCG(r.rec.Seed, r.rec.Seed))
 	return r
 }
 
-func existingSeed(path string) (uint64, bool) {
+func priorRecording(path string) (*recording, bool) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return 0, false
+		return nil, false
 	}
 	var rec recording
 	if err := json.Unmarshal(data, &rec); err != nil || rec.Seed == 0 {
-		return 0, false
+		return nil, false
 	}
-	return rec.Seed, true
+	return &rec, true
 }
 
 func newReplayingRecorder(t testing.TB, path string) (*recorder, error) {
@@ -430,6 +474,7 @@ func (r *recorder) save() error {
 	data, err := marshalJSON(r.rec, true)
 	if err == nil {
 		data = normalizeIdentifiers(r.rec.Interactions, data)
+		data = r.reusePriorValues(data)
 	}
 	r.mu.Unlock()
 	if err != nil {
@@ -526,6 +571,226 @@ func normalizedFieldValues(interactions []*interaction) []normalizedValue {
 		}
 	}
 	return values
+}
+
+// reusedValues holds the volatile values of one recording, grouped so that
+// the same value can be found in another recording of the same test. Hosts
+// and versions have a stem that survives a re-run; timestamps don't, so they
+// are kept per field in first-appearance order and paired by position.
+type reusedValues struct {
+	hosts     map[string]string
+	versions  map[string]string
+	times     map[string][]string
+	ambiguous map[string]bool
+}
+
+// collectReusedValues reads the volatile values out of the responses in a
+// recording. Requests are skipped: whatever the provider sends has to stay
+// exactly as it will send it next time.
+func collectReusedValues(interactions []*interaction) *reusedValues {
+	c := &reusedValues{
+		hosts:     map[string]string{},
+		versions:  map[string]string{},
+		times:     map[string][]string{},
+		ambiguous: map[string]bool{},
+	}
+	put := func(into map[string]string, stem, value string) {
+		if stem == "" {
+			return
+		}
+		if prev, ok := into[stem]; ok {
+			if prev != value {
+				c.ambiguous[stem] = true
+			}
+			return
+		}
+		into[stem] = value
+	}
+	var walk func(v any)
+	walk = func(v any) {
+		switch v := v.(type) {
+		case map[string]any:
+			for _, k := range slices.Sorted(maps.Keys(v)) {
+				if s, ok := v[k].(string); ok && s != "" {
+					switch {
+					case reusedHostFields[k]:
+						put(c.hosts, hostStem(s), s)
+					case reusedVersionFields[k]:
+						put(c.versions, versionStem(s), s)
+					case reusedTimeFields[k] && isTimestamp(s):
+						if !slices.Contains(c.times[k], s) {
+							c.times[k] = append(c.times[k], s)
+						}
+					}
+				}
+				walk(v[k])
+			}
+		case []any:
+			for _, child := range v {
+				walk(child)
+			}
+		}
+	}
+	for _, ix := range interactions {
+		if v, ok := decodeJSON(ix.ResponseBody); ok {
+			walk(v)
+		}
+	}
+	return c
+}
+
+// hostStem drops the suffix the server appends to a hostname's first label,
+// which is the only part that changes between runs. Everything else,
+// including the tenant and region labels, has to match for two recordings to
+// be talking about the same host.
+func hostStem(host string) string {
+	labels := strings.Split(host, ".")
+	if len(labels) < 3 {
+		return ""
+	}
+	i := strings.LastIndex(labels[0], "-")
+	if i <= 0 {
+		return ""
+	}
+	labels[0] = labels[0][:i]
+	return strings.Join(labels, ".")
+}
+
+// versionStem keys a version by its series and how many components it has, so
+// v25.2 and v25.2.25 never pair with each other and a series bump is never
+// hidden. Only the patch digits are noise.
+func versionStem(version string) string {
+	parts := strings.Split(strings.TrimPrefix(version, "v"), ".")
+	if len(parts) < 2 {
+		return ""
+	}
+	for _, p := range parts {
+		if p == "" || strings.TrimLeft(p, "0123456789") != "" {
+			return ""
+		}
+	}
+	return fmt.Sprintf("%s.%s.%d", parts[0], parts[1], len(parts))
+}
+
+func isTimestamp(s string) bool {
+	_, err := time.Parse(time.RFC3339, s)
+	return err == nil
+}
+
+type valueReplacement struct {
+	from, to string
+}
+
+// reusePriorValues puts the previous recording's volatile values back into
+// data, so re-recording a test leaves the lines whose meaning didn't change
+// alone. It runs after normalizeIdentifiers because the recording it compares
+// against is already normalized.
+func (r *recorder) reusePriorValues(data []byte) []byte {
+	if r.prior == nil {
+		return data
+	}
+	var next recording
+	if err := json.Unmarshal(data, &next); err != nil {
+		return data
+	}
+	was := collectReusedValues(r.prior.Interactions)
+	now := collectReusedValues(next.Interactions)
+	sent := requestMatchText(&next)
+
+	var reps []valueReplacement
+	add := func(from, to string) {
+		if from == to || from == "" || to == "" {
+			return
+		}
+		if bytes.Contains(sent, []byte(from)) {
+			r.t.Logf("recorder: writing this run's %q, because the provider sends it and replay matches on it", from)
+			return
+		}
+		reps = append(reps, valueReplacement{from: from, to: to})
+	}
+	for _, group := range []struct {
+		kind     string
+		was, now map[string]string
+	}{
+		{"host", was.hosts, now.hosts},
+		{"version", was.versions, now.versions},
+	} {
+		for _, stem := range slices.Sorted(maps.Keys(group.now)) {
+			old, ok := group.was[stem]
+			if !ok {
+				r.t.Logf("recorder: writing this run's %s %q, because the recording has nothing it pairs with",
+					group.kind, group.now[stem])
+				continue
+			}
+			if was.ambiguous[stem] || now.ambiguous[stem] {
+				r.t.Logf("recorder: writing this run's %s %q, because more than one value pairs with it",
+					group.kind, group.now[stem])
+				continue
+			}
+			add(group.now[stem], old)
+		}
+	}
+	for _, field := range slices.Sorted(maps.Keys(now.times)) {
+		fresh, old := now.times[field], was.times[field]
+		if len(fresh) != len(old) {
+			r.t.Logf("recorder: re-recording every %s, because the recording has %d and this run has %d",
+				field, len(old), len(fresh))
+			continue
+		}
+		for i, from := range fresh {
+			add(from, old[i])
+		}
+	}
+	return applyReplacements(data, reps)
+}
+
+// applyReplacements rewrites every from in a single pass, trying the longest
+// first, so a replacement can't land inside the result of another.
+func applyReplacements(data []byte, reps []valueReplacement) []byte {
+	if len(reps) == 0 {
+		return data
+	}
+	slices.SortFunc(reps, func(a, b valueReplacement) int {
+		if d := len(b.from) - len(a.from); d != 0 {
+			return d
+		}
+		return strings.Compare(a.from, b.from)
+	})
+	to := make(map[string]string, len(reps))
+	alternatives := make([]string, 0, len(reps))
+	for _, rep := range reps {
+		if _, ok := to[rep.from]; ok {
+			continue
+		}
+		to[rep.from] = rep.to
+		alternatives = append(alternatives, regexp.QuoteMeta(rep.from))
+	}
+	re := regexp.MustCompile(strings.Join(alternatives, "|"))
+	return re.ReplaceAllFunc(data, func(m []byte) []byte { return []byte(to[string(m)]) })
+}
+
+// requestMatchText is everything replay matches a request against. A value found
+// here is the provider's, not the server's, so reusing it would make the
+// recording disagree with the request the next replay produces.
+func requestMatchText(rec *recording) []byte {
+	var buf bytes.Buffer
+	buf.WriteString(rec.Now.Format(time.RFC3339Nano))
+	buf.WriteByte('\n')
+	for _, v := range rec.Vars {
+		buf.WriteString(v)
+		buf.WriteByte('\n')
+	}
+	for _, ix := range rec.Interactions {
+		buf.WriteString(ix.Path)
+		buf.WriteByte('\n')
+		buf.WriteString(ix.Query)
+		buf.WriteByte('\n')
+		buf.WriteString(ix.RequestText)
+		buf.WriteByte('\n')
+		buf.Write(ix.RequestBody)
+		buf.WriteByte('\n')
+	}
+	return buf.Bytes()
 }
 
 // recorderTransport routes requests through the active recorder. With no

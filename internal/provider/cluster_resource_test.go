@@ -4584,8 +4584,6 @@ func testDedicatedClusterResource(
 
 func testCheckCockroachClusterExists(resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		p := testAccProvider.(*provider)
-		p.service = NewService(cl)
 		rs, ok := s.RootModule().Resources[resourceName]
 		if !ok {
 			return fmt.Errorf("not found: %s", resourceName)
@@ -4599,7 +4597,7 @@ func testCheckCockroachClusterExists(resourceName string) resource.TestCheckFunc
 		log.Printf("[DEBUG] projectID: %s, name %s", rs.Primary.Attributes["id"], rs.Primary.Attributes["name"])
 
 		traceAPICall("GetCluster")
-		if _, _, err := p.service.GetCluster(context.Background(), id); err == nil {
+		if _, _, err := testClusterService(id).GetCluster(context.Background(), id); err == nil {
 			return nil
 		}
 
@@ -6287,6 +6285,28 @@ func TestLoadClusterToTerraformStateEditionPlanExclusivity(t *testing.T) {
 	})
 }
 
+// checkImportedClusterState accepts a settled cluster, or one locked for
+// maintenance the cluster started on its own. The apply waits for the cluster to
+// reach CREATED, but its state can change after that without an API call, so
+// ImportStateVerify can't compare state and operation_status against what the
+// apply recorded. Every other combination follows an API call these tests don't
+// make.
+func checkImportedClusterState(s []*terraform.InstanceState) error {
+	if len(s) != 1 {
+		return fmt.Errorf("expected 1 imported instance, got %d", len(s))
+	}
+	state := s[0].Attributes["state"]
+	status := s[0].Attributes["operation_status"]
+	settled := state == string(client.CLUSTERSTATETYPE_CREATED) &&
+		status == string(client.CLUSTERSTATUSTYPE_UNSPECIFIED)
+	maintenance := state == string(client.CLUSTERSTATETYPE_LOCKED) &&
+		status == string(client.CLUSTERSTATUSTYPE_MAINTENANCE_RUNNING)
+	if !settled && !maintenance {
+		return fmt.Errorf("imported cluster is state=%q operation_status=%q", state, status)
+	}
+	return nil
+}
+
 // TestAccHostClusterResource creates a host cluster against the real API, scales
 // it, and verifies that import and the data source round-trip the host block.
 // The host block is Continuum-only, so recording this needs
@@ -6345,7 +6365,12 @@ data "cockroach_cluster" "test" {
 				// per-region vCPU count the server reports. A cluster sized
 				// through the cluster-wide host block leaves that field null.
 				// See CC-37253.
-				ImportStateVerifyIgnore: []string{"regions.0.num_virtual_cpus"},
+				ImportStateVerifyIgnore: []string{
+					"regions.0.num_virtual_cpus",
+					"state",
+					"operation_status",
+				},
+				ImportStateCheck: checkImportedClusterState,
 			},
 		},
 	})
@@ -6382,7 +6407,12 @@ func TestAccHostClusterWarmSQLPods(t *testing.T) {
 				ImportStateVerify: true,
 				// Import has no plan to compare against, so it surfaces the
 				// per-region vCPU count the server reports. See CC-37253.
-				ImportStateVerifyIgnore: []string{"regions.0.num_virtual_cpus"},
+				ImportStateVerifyIgnore: []string{
+					"regions.0.num_virtual_cpus",
+					"state",
+					"operation_status",
+				},
+				ImportStateCheck: checkImportedClusterState,
 			},
 			step("warm_sql_pods = 0", "0"),
 		},
@@ -7619,7 +7649,10 @@ func TestAccMissionCriticalEditionClusterResource(t *testing.T) {
 				ImportStateVerifyIgnore: []string{
 					"regions.0.num_virtual_cpus",
 					"regions.0.machine_type",
+					"state",
+					"operation_status",
 				},
+				ImportStateCheck: checkImportedClusterState,
 			},
 			// Turn compatibility mode off and verify the data source still
 			// reports both axes, since continuum_compat governs resources only.

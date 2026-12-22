@@ -112,7 +112,7 @@ this means API polling. There are some good examples of how to do this in the cl
 
 ## Testing
 
-We have two types of required tests for each resource and data source: Integration tests and acceptance tests. Both
+We have two types of tests for each resource and data source: Integration tests and acceptance tests. Both
 typically call into a shared test method where we specify a series of configs and checks for each step, then run them
 with the Terraform acceptance testing framework. The difference is that the integration tests use a mocked API client
 library, while the acceptance tests are live and create real resources. The integration test wrapper needs to set
@@ -122,6 +122,11 @@ Integration and unit tests are run on every commit, along with the acceptance te
 [Recorded acceptance tests](#recorded-acceptance-tests)). A live acceptance run against the real API is only
 automatic during the release process. Unit tests are great, but rare since TF provider methods don't usually
 contain complex business logic.
+
+A recorded acceptance test and an integration test that walk the same happy path assert close to the same
+thing, so new work doesn't need both. Write the acceptance test, record it, and add an integration test for
+what a recording can't hold: API errors, retries, timeouts, and anything else the live API won't produce on
+request. No recording has a 5xx in it and none can, since the server has to be willing to send one.
 
 **Run the acceptance tests your change affects before submitting a PR.** Recorded tests replay on every
 commit, so a change that doesn't alter the provider's API traffic needs nothing extra from you. A replay only
@@ -315,9 +320,33 @@ starting with `00000000-0000-0000-0000-`, like `notFoundResourceId`, are left as
 them into configs. Any other real UUID written into a config won't match its fake, so a test that does that
 can't be recorded as-is.
 
+Re-recording also keeps the hostnames, timestamps and `cockroach_version` values the previous recording had,
+rather than writing the ones this run happened to get. The server picks these fresh every time, so without
+this a re-record rewrites hundreds of lines that mean the same thing as before, and the one line that changed
+for a real reason is lost in them. A value is only reused when both recordings agree on what it refers to: a
+hostname needs the same labels apart from the suffix the server appends, a version needs the same series, and
+a field's timestamps need the same count. Anything else is written fresh, and the test logs why. Values the
+provider sends are never touched, since replay matches requests on them.
+
+Poll counts churn the same way, but they can't be reused on sight: the `count` on a recorded read decides how
+many requests see that response before replay moves to the next one, so a different count can send the
+provider down a different path. `make go-test-record` therefore ends by running `make reuse-recorded-counts`
+(`tools/reusecounts`), which replays each changed recording twice, once with the counts this run produced and
+once with the counts the committed recording had, and keeps the previous counts only when both runs pass and
+cover the same lines. Passing is not enough on its own: a read can be consumed by either of two polling
+loops, and a count that hands it to the wrong one still satisfies every assertion while leaving a branch
+untested. Run `make reuse-recorded-counts` by hand if a record run failed partway through.
+
 Re-record a test whenever replay reports a request the recording doesn't have, which usually means the
 provider now sends a different request. A recording can't catch changes in API behavior, so live runs are
 still needed before a release.
+
+Separately, re-record the whole suite about once a year with `make go-test-record-fresh`, which writes those
+values fresh instead of reusing them. Replay keeps passing without it, so nothing forces the issue, but each
+recording drifts from what the API now returns: server versions, response fields the provider ignores,
+generated DNS names. A yearly sweep bounds how stale the suite is and keeps that drift out of the diffs for
+unrelated changes, where
+it hides the real edit.
 
 ## Releasing
 

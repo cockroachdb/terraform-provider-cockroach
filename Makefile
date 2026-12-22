@@ -60,6 +60,20 @@ testacc:
 go-test-record:
 	@test -n '$(value RUN)' || (echo "usage: make go-test-record RUN='^TestAccFoo$$'" && exit 1)
 	COCKROACH_TEST_RECORDING=record TF_ACC=1 go test ./internal/provider -v -run '$(value RUN)' $(TESTARGS) -timeout 180m
+	$(MAKE) reuse-recorded-counts
+
+# Put back the poll counts the committed recordings already had, wherever that
+# changes neither the replay result nor the lines replay covers. go-test-record
+# runs this; run it by hand if a record run failed partway through.
+reuse-recorded-counts:
+	go run ./tools/reusecounts
+
+# Same as go-test-record, but writes the hostnames, timestamps and versions the
+# server returned instead of keeping the ones already in the recording. Use it
+# for the yearly refresh described in DEVELOPMENT.md.
+go-test-record-fresh:
+	@test -n '$(value RUN)' || (echo "usage: make go-test-record-fresh RUN='^TestAccFoo$$'" && exit 1)
+	COCKROACH_TEST_RECORDING_FRESH=1 $(MAKE) go-test-record RUN='$(value RUN)'
 
 # Replay recorded acceptance tests without calling the API, which is also what
 # `make test` does. Tests listed in pendingRecordings are skipped until they are

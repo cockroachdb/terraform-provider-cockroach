@@ -47,6 +47,11 @@ const (
 	// recordingModeReplay serves the saved traffic and never calls the API.
 	recordingModeReplay = "replay"
 
+	// allRecordingsEnvVar set to 1 states that the run selects every
+	// acceptance test, so TestMain can report orphaned recordings even though
+	// the run is narrowed.
+	allRecordingsEnvVar = "COCKROACH_TEST_ALL_RECORDINGS"
+
 	recordingsDir = "testdata/recordings"
 )
 
@@ -83,14 +88,17 @@ func TestMain(m *testing.M) {
 
 // checkRecordingsConsumed reports recordings that belong to no test, which is
 // what a renamed or deleted test leaves behind. A narrowed run can't tell the
-// difference between an orphan and a test it didn't select, so it's exempt.
+// difference between an orphan and a test it didn't select, so it's exempt
+// unless the caller sets COCKROACH_TEST_ALL_RECORDINGS.
 func checkRecordingsConsumed() error {
 	if !replaying() {
 		return nil
 	}
-	for _, name := range []string{"test.run", "test.skip"} {
-		if f := flag.Lookup(name); f != nil && f.Value.String() != "" {
-			return nil
+	if os.Getenv(allRecordingsEnvVar) != "1" {
+		for _, name := range []string{"test.run", "test.skip"} {
+			if f := flag.Lookup(name); f != nil && f.Value.String() != "" {
+				return nil
+			}
 		}
 	}
 	entries, err := os.ReadDir(recordingsDir)

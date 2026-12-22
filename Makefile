@@ -49,6 +49,11 @@ clean:
 test:
 	go test ./... -v $(TESTARGS) -timeout 30m
 
+# Everything except the recorded acceptance tests, which `make testreplay`
+# runs. CI splits the two so they run on separate runners.
+testnoreplay:
+	go test ./... -v $(TESTARGS) -timeout 30m -skip '^TestAcc'
+
 # Run acceptance tests against the live API. This creates real resources and
 # needs COCKROACH_API_KEY.
 testacc:
@@ -63,9 +68,10 @@ go-test-record:
 
 # Replay recorded acceptance tests without calling the API, which is also what
 # `make test` does. Tests listed in pendingRecordings are skipped until they are
-# recorded. RUN optionally narrows the tests.
+# recorded. RUN optionally narrows the tests. A full run also reports recordings
+# that no longer belong to a test.
 testreplay:
-	COCKROACH_TEST_RECORDING=replay go test ./internal/provider -v -run '$(or $(value RUN),^TestAcc)' $(TESTARGS) -timeout 30m
+	COCKROACH_TEST_RECORDING=replay $(if $(value RUN),,COCKROACH_TEST_ALL_RECORDINGS=1) go test ./internal/provider -v -run '$(or $(value RUN),^TestAcc)' $(TESTARGS) -timeout 30m
 
 cleanup-test-clusters:
 	bash scripts/cleanup-test-clusters.sh

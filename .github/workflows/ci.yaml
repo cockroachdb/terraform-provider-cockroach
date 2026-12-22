@@ -52,10 +52,34 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Tests
-        run: make test
+        run: make testnoreplay
 
       - name: Script tests
         run: make test-scripts
+
+  # pre job to replay the recorded acceptance tests
+  replay-test:
+    name: replay-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{github.event.pull_request.head.ref}}
+          repository: ${{github.event.pull_request.head.repo.full_name}}
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+
+      # We don't pin the version of terraform to ensure the tests run against
+      # the latest CLI version.
+      - name: Install terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Replay acceptance tests
+        run: make testreplay
 
   # pre job to build terraform-provider on every pull request
   pre-build:
